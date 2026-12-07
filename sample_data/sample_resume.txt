@@ -1,0 +1,31 @@
+ANANYA SHARMA
+Email: ananya.sharma@example.edu | Hyderabad, India
+EDUCATION
+B.Tech in Computer Science and Engineering (AI & ML), BVRIT Hyderabad (2022 - 2026)
+CGPA: 8.74 / 10.0
+Relevant Coursework: Data Structures, Machine Learning, Deep Learning, DBMS, Cloud Computing
+
+TECHNICAL SKILLS
+Languages: Python, SQL, Java, JavaScript
+Frameworks: FastAPI, Scikit-learn, PyTorch, Pandas, NumPy, Bootstrap
+Databases: PostgreSQL, Firebase Firestore, MongoDB
+Cloud & Tools: Docker, Google Cloud Run, Git, GitHub Actions
+
+PROJECTS
+1. Clinical Readmission Risk Predictor (Python, Scikit-learn, FastAPI, Docker)
+- Built a gradient-boosted classification pipeline on 45,000 anonymized records.
+- Reduced false-negative rate by 18% using SMOTE rebalancing and SHAP explanations.
+2. Multilingual Document Q&A Engine (Python, PyMuPDF, Sentence-Transformers, FAISS)
+- Engineered semantic chunking and vector search across 300+ academic PDFs.
+
+EXPERIENCE
+Machine Learning Intern, Veridian Analytics (May 2025 - Jul 2025)
+- Validated ETL pipelines in Python and Pandas, cutting batch processing latency by 27%.
+
+CERTIFICATIONS
+- Google Cloud Associate Cloud Engineer (2025)
+- DeepLearning.AI Machine Learning Specialization (2024)
+
+ACHIEVEMENTS & PARTICIPATION
+- Finalist (Top 8 of 240 teams), Smart India Hackathon Regional Round (2024)
+- Active member, Google Developer Student Club (Conducted 2 Python workshops)

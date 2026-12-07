@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Upload Resume — AI Powered Career Guidance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="app-sidebar" aria-label="Workspace navigation">
+        <a href="index.html" class="sidebar-brand">AI Powered Career Guidance</a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+          <a href="upload.html" class="sidebar-link active"><i class="bi bi-cloud-arrow-up"></i><span>Upload Resume</span></a>
+          <a href="analysis.html" class="sidebar-link"><i class="bi bi-sliders"></i><span>Analysis &amp; Scoring</span></a>
+          <a href="career_roadmap.html" class="sidebar-link"><i class="bi bi-signpost-split"></i><span>Careers &amp; Skill Gap</span></a>
+          <a href="jobs.html" class="sidebar-link"><i class="bi bi-briefcase"></i><span>Job Discovery</span></a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img data-user-avatar class="user-avatar" alt="User avatar" referrerpolicy="no-referrer" />
+            <div class="min-w-0">
+              <div class="small fw-semibold text-white text-truncate" data-user-name>Candidate</div>
+              <div class="text-truncate" style="font-size: 0.74rem; color: #94a3b8;" data-user-email></div>
+            </div>
+          </div>
+          <button type="button" data-logout-btn class="btn btn-sm btn-outline-light w-100">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="app-topbar">
+          <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-outline-clean btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
+              <i class="bi bi-list"></i>
+            </button>
+            <div class="small text-secondary">
+              <span>Workspace</span>
+              <span class="mx-1">/</span>
+              <strong class="text-dark">Upload &amp; Verify Resume</strong>
+            </div>
+          </div>
+          <span id="upload-backend-badge" class="small text-secondary">Checking Python API...</span>
+        </header>
+
+        <main class="app-content">
+          <div class="mb-4">
+            <h1 class="h3 fw-bold mb-1">Upload &amp; Verify Resume</h1>
+            <p class="text-secondary small mb-0">
+              Supported formats: PDF and DOCX up to 10 MB. Verify extracted text before running AI analysis to ensure accuracy.
+            </p>
+          </div>
+
+          <div class="row g-4">
+            <!-- Left Column: Upload & Consent -->
+            <div class="col-lg-5">
+              <div class="surface-card mb-4">
+                <h2 class="h6 fw-bold mb-3">01. Select Resume File</h2>
+
+                <div id="dropzone" class="upload-dropzone mb-3" tabindex="0" role="button" aria-label="Upload PDF or DOCX resume">
+                  <div class="fs-2 text-primary mb-2"><i class="bi bi-file-earmark-arrow-up"></i></div>
+                  <div class="fw-semibold text-dark mb-1">Drag and drop your PDF or DOCX here</div>
+                  <div class="small text-secondary mb-3">Maximum file size: 10 MB</div>
+                  <input id="resume-file-input" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="d-none" />
+                  <button id="choose-file-btn" type="button" class="btn btn-outline-clean btn-sm">Choose File</button>
+                </div>
+
+                <div id="selected-file-info" class="small text-secondary mb-3 d-none">
+                  Selected: <strong id="selected-file-name" class="text-dark"></strong> (<span id="selected-file-size" class="tabular-nums"></span>)
+                </div>
+
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="ocr-toggle" />
+                  <label class="form-check-label small" for="ocr-toggle">
+                    Enable OCR fallback for scanned image PDFs (requires Tesseract on Python backend)
+                  </label>
+                </div>
+
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="consent-checkbox" />
+                  <label class="form-check-label small" for="consent-checkbox">
+                    I consent to extracting, analyzing, and securely storing my resume in my private Firestore account for career guidance.
+                  </label>
+                </div>
+
+                <div class="d-grid gap-2">
+                  <button id="extract-btn" type="button" class="btn btn-navy" disabled>
+                    Extract &amp; Inspect Text
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sample Resumes for Development / Testing -->
+              <div class="surface-card">
+                <h2 class="h6 fw-bold mb-2">Sample Test Resumes (Demo Only)</h2>
+                <p class="small text-secondary mb-3">
+                  Load a clearly labeled sample resume to test extraction, scoring, and job matching workflows without uploading a personal file.
+                </p>
+                <div id="sample-resume-buttons" class="d-grid gap-2"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Extracted Verification & AI Run -->
+            <div class="col-lg-7">
+              <div class="surface-card h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h2 class="h6 fw-bold mb-0">02. Verify Extracted Information</h2>
+                  <span id="extraction-method-label" class="small text-secondary font-mono">Waiting for input</span>
+                </div>
+
+                <div id="missing-sections-alert" class="runtime-notice mb-3 d-none">
+                  <strong>Missing or Unreadable Sections Detected:</strong>
+                  <span id="missing-sections-list"></span>
+                </div>
+
+                <label for="extracted-text-editor" class="form-label small fw-semibold">
+                  Extracted Resume Text (Editable before analysis — no missing facts are invented)
+                </label>
+                <textarea
+                  id="extracted-text-editor"
+                  class="form-control font-mono small flex-grow-1 mb-3"
+                  rows="16"
+                  placeholder="Upload a PDF/DOCX resume or load a sample resume to inspect and verify extracted text..."
+                ></textarea>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="small text-secondary" id="analysis-progress-text">
+                    Ready to verify and analyze.
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button id="save-only-btn" type="button" class="btn btn-outline-clean btn-sm" disabled>
+                      Save Verified Resume
+                    </button>
+                    <button id="run-analysis-btn" type="button" class="btn btn-primary-cobalt btn-sm" disabled>
+                      Run AI Resume Analysis
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User's Stored Resumes List -->
+          <section class="surface-card mt-4">
+            <h2 class="h6 fw-bold mb-3">Your Stored Resumes</h2>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Type</th>
+                    <th>Extraction Method</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="stored-resumes-body">
+                  <tr><td colspan="5" class="small text-secondary">Loading resumes...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom border-secondary">
+        <span class="fw-bold">AI Powered Career Guidance</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <nav class="d-flex flex-column gap-2">
+          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+          <a href="upload.html" class="sidebar-link active">Upload Resume</a>
+          <a href="analysis.html" class="sidebar-link">Analysis &amp; Scoring</a>
+          <a href="career_roadmap.html" class="sidebar-link">Careers &amp; Skill Gap</a>
+          <a href="jobs.html" class="sidebar-link">Job Discovery</a>
+          <button type="button" data-logout-btn class="btn btn-outline-light btn-sm mt-3">Sign Out</button>
+        </nav>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="js/resume.js"></script>
+  </body>
+</html>

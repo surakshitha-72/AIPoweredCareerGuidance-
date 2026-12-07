@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account profile stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "photoUrl": { "type": "string", "maxLength": 512 },
+        "consentAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "consentAccepted", "createdAt", "updatedAt"]
+    },
+    "ResumeDocument": {
+      "title": "ResumeDocument",
+      "description": "Uploaded resume metadata and verified extracted text.",
+      "type": "object",
+      "properties": {
+        "resumeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileType": { "type": "string", "enum": ["pdf", "docx"] },
+        "fileSizeBytes": { "type": "integer" },
+        "extractionMethod": { "type": "string", "enum": ["pymupdf", "python-docx", "ocr", "browser-verified"] },
+        "rawText": { "type": "string", "minLength": 1, "maxLength": 45000 },
+        "missingSections": { "type": "array" },
+        "consentGiven": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["extracted", "verified", "analyzed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["resumeId", "userId", "fileName", "fileType", "fileSizeBytes", "extractionMethod", "rawText", "consentGiven", "status", "createdAt", "updatedAt"]
+    },
+    "ResumeAnalysis": {
+      "title": "ResumeAnalysis",
+      "description": "Structured Gemini analysis, explainable scoring, and strengths/weaknesses.",
+      "type": "object",
+      "properties": {
+        "analysisId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resumeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "overallScore": { "type": "number" },
+        "parameterScores": { "type": "object" },
+        "candidateProfile": { "type": "object" },
+        "academicProfile": { "type": "object" },
+        "technicalSkills": { "type": "object" },
+        "projects": { "type": "array" },
+        "participation": { "type": "array" },
+        "achievements": { "type": "array" },
+        "certifications": { "type": "array" },
+        "experience": { "type": "array" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "missingSkills": { "type": "array" },
+        "improvementSuggestions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["analysisId", "userId", "resumeId", "overallScore", "parameterScores", "createdAt", "updatedAt"]
+    },
+    "CareerRecommendation": {
+      "title": "CareerRecommendation",
+      "description": "Ranked career path recommendations tied to a resume analysis.",
+      "type": "object",
+      "properties": {
+        "recommendationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "analysisId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetCareer": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recommendations": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recommendationId", "userId", "analysisId", "targetCareer", "recommendations", "createdAt", "updatedAt"]
+    },
+    "JobListing": {
+      "title": "JobListing",
+      "description": "Authorized or labeled sample job listing metadata.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "workMode": { "type": "string", "enum": ["Remote", "Hybrid", "Onsite"] },
+        "jobType": { "type": "string", "enum": ["Internship", "Full-time", "Contract"] },
+        "experienceLevel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "requiredSkills": { "type": "array" },
+        "salary": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "applyUrl": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "sourceType": { "type": "string", "enum": ["authorized_api", "sample_dataset"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "title", "company", "platform", "location", "workMode", "jobType", "applyUrl", "sourceType", "createdAt"]
+    },
+    "SavedJob": {
+      "title": "SavedJob",
+      "description": "Job saved or opened for application by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "savedJobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "company": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "platform": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "applyUrl": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "matchPercentage": { "type": "number" },
+        "applicationStatus": { "type": "string", "enum": ["saved", "application_page_opened", "confirmed_by_platform"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["savedJobId", "userId", "jobId", "title", "company", "platform", "applyUrl", "matchPercentage", "applicationStatus", "createdAt", "updatedAt"]
+    },
+    "SkillGapReport": {
+      "title": "SkillGapReport",
+      "description": "Personalized skill gap analysis and 30/60/90 day improvement roadmap.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "analysisId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetRole": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "existingSkills": { "type": "array" },
+        "missingSkills": { "type": "array" },
+        "roadmap30": { "type": "array" },
+        "roadmap60": { "type": "array" },
+        "roadmap90": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "userId", "analysisId", "targetRole", "existingSkills", "missingSkills", "roadmap30", "roadmap60", "roadmap90", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents keyed by Firebase Auth UID."
+    },
+    "/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeDocument" },
+      "description": "User-owned uploaded resume metadata and extracted text."
+    },
+    "/resume_analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/ResumeAnalysis" },
+      "description": "User-owned Gemini structured analysis and explainable scores."
+    },
+    "/career_recommendations/{recommendationId}": {
+      "schema": { "$ref": "#/entities/CareerRecommendation" },
+      "description": "User-owned career path recommendations."
+    },
+    "/job_listings/{jobId}": {
+      "schema": { "$ref": "#/entities/JobListing" },
+      "description": "Publicly readable job listings catalog; writes restricted to admins."
+    },
+    "/saved_jobs/{savedJobId}": {
+      "schema": { "$ref": "#/entities/SavedJob" },
+      "description": "User-owned saved jobs and application page tracking."
+    },
+    "/skill_gap_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SkillGapReport" },
+      "description": "User-owned skill gap reports and 30/60/90 day roadmaps."
+    }
+  }
+}

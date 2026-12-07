@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis &amp; Scoring — AI Powered Career Guidance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="app-sidebar" aria-label="Workspace navigation">
+        <a href="index.html" class="sidebar-brand">AI Powered Career Guidance</a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+          <a href="upload.html" class="sidebar-link"><i class="bi bi-cloud-arrow-up"></i><span>Upload Resume</span></a>
+          <a href="analysis.html" class="sidebar-link active"><i class="bi bi-sliders"></i><span>Analysis &amp; Scoring</span></a>
+          <a href="career_roadmap.html" class="sidebar-link"><i class="bi bi-signpost-split"></i><span>Careers &amp; Skill Gap</span></a>
+          <a href="jobs.html" class="sidebar-link"><i class="bi bi-briefcase"></i><span>Job Discovery</span></a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img data-user-avatar class="user-avatar" alt="User avatar" referrerpolicy="no-referrer" />
+            <div class="min-w-0">
+              <div class="small fw-semibold text-white text-truncate" data-user-name>Candidate</div>
+              <div class="text-truncate" style="font-size: 0.74rem; color: #94a3b8;" data-user-email></div>
+            </div>
+          </div>
+          <button type="button" data-logout-btn class="btn btn-sm btn-outline-light w-100">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="app-topbar">
+          <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-outline-clean btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
+              <i class="bi bi-list"></i>
+            </button>
+            <div class="small text-secondary">
+              <span>Workspace</span>
+              <span class="mx-1">/</span>
+              <strong class="text-dark">Explainable Scoring, Strengths &amp; Weaknesses</strong>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button id="save-edits-btn" type="button" class="btn btn-primary-cobalt btn-sm" disabled>Save Profile Edits</button>
+          </div>
+        </header>
+
+        <main class="app-content">
+          <div id="analysis-empty" class="surface-card d-none">
+            <h1 class="h5 fw-bold mb-2">No Resume Analysis Selected</h1>
+            <p class="small text-secondary mb-3">Upload and analyze a resume first to view explainable parameter scores, evidence, and actionable weakness guidance.</p>
+            <a href="upload.html" class="btn btn-primary-cobalt btn-sm">Go to Upload Resume</a>
+          </div>
+
+          <div id="analysis-workspace" class="d-none">
+            <!-- Score Summary & Configurable Weights -->
+            <section class="row g-4 mb-4">
+              <div class="col-lg-5">
+                <div class="surface-navy h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="small text-light opacity-75 mb-1">Explainable Overall Score</div>
+                    <div class="d-flex align-items-baseline gap-2 mb-2">
+                      <span id="computed-overall-score" class="display-4 fw-bold text-white tabular-nums">--</span>
+                      <span class="text-light opacity-75">/ 100</span>
+                    </div>
+                    <p id="score-formula-explanation" class="small text-light opacity-75 mb-3"></p>
+                  </div>
+                  <div class="border-top border-secondary border-opacity-25 pt-3 small text-light opacity-75">
+                    Missing information is marked <strong>Unavailable</strong> and normalized across available parameters rather than penalized as zero. CGPA is never used as an automatic rejection gate.
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-7">
+                <div class="surface-card h-100">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold mb-0">Configurable Scoring Weights</h2>
+                    <button id="reset-weights-btn" type="button" class="btn btn-outline-clean btn-sm py-1 px-2">Reset Defaults</button>
+                  </div>
+                  <div id="weights-controls" class="row g-3"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Individual Parameter Evaluations -->
+            <section class="surface-card mb-4">
+              <h2 class="h6 fw-bold mb-3">Parameter Breakdown, Confidence &amp; Evidence</h2>
+              <div id="parameter-cards" class="row g-3"></div>
+            </section>
+
+            <!-- Interactive Strengths & Weaknesses -->
+            <section class="row g-4 mb-4">
+              <div class="col-lg-5">
+                <div class="surface-card h-100">
+                  <h2 class="h6 fw-bold mb-3">Verified Strengths</h2>
+                  <div id="strengths-list" class="d-flex flex-column gap-3"></div>
+                </div>
+              </div>
+              <div class="col-lg-7">
+                <div class="surface-card h-100">
+                  <h2 class="h6 fw-bold mb-3">Actionable Weaknesses &amp; Improvement Plans</h2>
+                  <div id="weaknesses-list" class="d-flex flex-column gap-3"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Editable Extracted Candidate Information -->
+            <section class="surface-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h2 class="h6 fw-bold mb-0">Verify &amp; Correct Extracted Profile Information</h2>
+                  <div class="small text-secondary">Edit any inaccuracies before recalculating career matches or job readiness.</div>
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label for="edit-cgpa" class="form-label small fw-semibold">CGPA / Percentage (leave blank if unavailable)</label>
+                  <input id="edit-cgpa" type="text" class="form-control form-control-sm" placeholder="Unavailable" />
+                </div>
+                <div class="col-md-4">
+                  <label for="edit-degree" class="form-label small fw-semibold">Academic Qualification</label>
+                  <input id="edit-degree" type="text" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-4">
+                  <label for="edit-skills" class="form-label small fw-semibold">Verified Technical Skills (comma-separated)</label>
+                  <input id="edit-skills" type="text" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-6">
+                  <label for="edit-certifications" class="form-label small fw-semibold">Certifications (one per line)</label>
+                  <textarea id="edit-certifications" rows="3" class="form-control form-control-sm"></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label for="edit-achievements" class="form-label small fw-semibold">Achievements &amp; Participation (one per line)</label>
+                  <textarea id="edit-achievements" rows="3" class="form-control form-control-sm"></textarea>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom border-secondary">
+        <span class="fw-bold">AI Powered Career Guidance</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <nav class="d-flex flex-column gap-2">
+          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+          <a href="upload.html" class="sidebar-link">Upload Resume</a>
+          <a href="analysis.html" class="sidebar-link active">Analysis &amp; Scoring</a>
+          <a href="career_roadmap.html" class="sidebar-link">Careers &amp; Skill Gap</a>
+          <a href="jobs.html" class="sidebar-link">Job Discovery</a>
+          <button type="button" data-logout-btn class="btn btn-outline-light btn-sm mt-3">Sign Out</button>
+        </nav>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="js/resume.js"></script>
+  </body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Job Discovery — AI Powered Career Guidance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="app-sidebar" aria-label="Workspace navigation">
+        <a href="index.html" class="sidebar-brand">AI Powered Career Guidance</a>
+        <nav class="sidebar-nav">
+          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+          <a href="upload.html" class="sidebar-link"><i class="bi bi-cloud-arrow-up"></i><span>Upload Resume</span></a>
+          <a href="analysis.html" class="sidebar-link"><i class="bi bi-sliders"></i><span>Analysis &amp; Scoring</span></a>
+          <a href="career_roadmap.html" class="sidebar-link"><i class="bi bi-signpost-split"></i><span>Careers &amp; Skill Gap</span></a>
+          <a href="jobs.html" class="sidebar-link active"><i class="bi bi-briefcase"></i><span>Job Discovery</span></a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img data-user-avatar class="user-avatar" alt="User avatar" referrerpolicy="no-referrer" />
+            <div class="min-w-0">
+              <div class="small fw-semibold text-white text-truncate" data-user-name>Candidate</div>
+              <div class="text-truncate" style="font-size: 0.74rem; color: #94a3b8;" data-user-email></div>
+            </div>
+          </div>
+          <button type="button" data-logout-btn class="btn btn-sm btn-outline-light w-100">Sign Out</button>
+        </div>
+      </aside>
+
+      <div class="app-main">
+        <header class="app-topbar">
+          <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-outline-clean btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
+              <i class="bi bi-list"></i>
+            </button>
+            <div class="small text-secondary">
+              <span>Workspace</span>
+              <span class="mx-1">/</span>
+              <strong class="text-dark">Job Discovery &amp; Direct Application</strong>
+            </div>
+          </div>
+          <span id="jobs-source-notice" class="small text-secondary">Loading sources...</span>
+        </header>
+
+        <main class="app-content">
+          <div class="mb-4">
+            <h1 class="h3 fw-bold mb-1">Recommended Job Openings</h1>
+            <p class="text-secondary small mb-0">
+              Matched against your verified skills, projects, and experience. Listings clearly indicate whether they come from an authorized platform API or labeled development sample data.
+            </p>
+          </div>
+
+          <div class="runtime-notice mb-4">
+            <strong>Transparency Notice:</strong> Clicking <em>Apply Now</em> opens the original external job application page and keeps your verified resume ready for download. An application is never marked as submitted unless confirmed by an authorized platform API.
+          </div>
+
+          <!-- Filter Bar -->
+          <section class="surface-card mb-4">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-3">
+                <label for="filter-role" class="form-label small fw-semibold">Job Role / Keyword</label>
+                <input id="filter-role" type="text" class="form-control form-control-sm" placeholder="e.g. AI/ML, Python, Data" />
+              </div>
+              <div class="col-md-2">
+                <label for="filter-company" class="form-label small fw-semibold">Company</label>
+                <input id="filter-company" type="text" class="form-control form-control-sm" placeholder="Any company" />
+              </div>
+              <div class="col-md-2">
+                <label for="filter-location" class="form-label small fw-semibold">Location</label>
+                <input id="filter-location" type="text" class="form-control form-control-sm" placeholder="e.g. Hyderabad, Remote" />
+              </div>
+              <div class="col-md-2">
+                <label for="filter-workmode" class="form-label small fw-semibold">Work Mode</label>
+                <select id="filter-workmode" class="form-select form-select-sm">
+                  <option value="">All Modes</option>
+                  <option value="Remote">Remote</option>
+                  <option value="Hybrid">Hybrid</option>
+                  <option value="Onsite">Onsite</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label for="filter-jobtype" class="form-label small fw-semibold">Job Type</label>
+                <select id="filter-jobtype" class="form-select form-select-sm">
+                  <option value="">All Types</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Full-time">Full-time</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label for="filter-experience" class="form-label small fw-semibold">Experience Level</label>
+                <select id="filter-experience" class="form-select form-select-sm">
+                  <option value="">All Levels</option>
+                  <option value="Fresher">Fresher / Student</option>
+                  <option value="0-1">0-1 years</option>
+                  <option value="0-2">0-2 years</option>
+                  <option value="1-2">1-2 years</option>
+                </select>
+              </div>
+              <div class="col-md-5">
+                <div class="d-flex justify-content-between small mb-1">
+                  <label for="filter-minmatch" class="fw-semibold">Minimum Match %</label>
+                  <span id="filter-minmatch-val" class="font-mono fw-semibold tabular-nums">0%</span>
+                </div>
+                <input id="filter-minmatch" type="range" class="form-range" min="0" max="90" step="5" value="0" />
+              </div>
+              <div class="col-md-3 text-md-end">
+                <button id="reset-job-filters" type="button" class="btn btn-outline-clean btn-sm w-100">Reset Filters</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="row g-4">
+            <!-- Job Results Column -->
+            <div class="col-lg-8">
+              <div id="jobs-list" class="d-flex flex-column gap-3"></div>
+            </div>
+
+            <!-- Saved & Opened Applications Column -->
+            <div class="col-lg-4">
+              <div class="surface-card sticky-lg-top" style="top: 84px;">
+                <h2 class="h6 fw-bold mb-2">Saved &amp; Opened Applications</h2>
+                <p class="small text-secondary mb-3">
+                  Track roles you saved or opened on external platforms.
+                </p>
+                <div id="saved-jobs-panel" class="d-flex flex-column gap-2 small">
+                  <div class="text-secondary">No saved jobs yet.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Apply Now Verification Modal -->
+    <div class="modal fade" id="applyModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title h6 fw-bold" id="apply-modal-title">Prepare Direct Application</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p class="small text-secondary mb-3" id="apply-modal-subtitle"></p>
+            <div class="border rounded p-3 mb-3 bg-light">
+              <div class="small fw-semibold mb-1">Selected Resume Ready for Upload</div>
+              <div id="apply-resume-name" class="small text-dark mb-2">No verified resume found yet.</div>
+              <button id="download-resume-txt-btn" type="button" class="btn btn-outline-clean btn-sm">
+                Download Verified Resume (.txt)
+              </button>
+            </div>
+            <div class="small text-secondary">
+              Opening the external application link records <strong>Application Page Opened</strong> in your dashboard—never claimed as submitted unless the job platform confirms via an authorized API.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-clean btn-sm" data-bs-dismiss="modal">Close</button>
+            <a id="open-external-apply-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary-cobalt btn-sm">
+              Open Original Application Page
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom border-secondary">
+        <span class="fw-bold">AI Powered Career Guidance</span>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body">
+        <nav class="d-flex flex-column gap-2">
+          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+          <a href="upload.html" class="sidebar-link">Upload Resume</a>
+          <a href="analysis.html" class="sidebar-link">Analysis &amp; Scoring</a>
+          <a href="career_roadmap.html" class="sidebar-link">Careers &amp; Skill Gap</a>
+          <a href="jobs.html" class="sidebar-link active">Job Discovery</a>
+          <button type="button" data-logout-btn class="btn btn-outline-light btn-sm mt-3">Sign Out</button>
+        </nav>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="js/jobs.js"></script>
+  </body>
+</html>
