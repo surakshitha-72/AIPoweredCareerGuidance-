@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Careers &amp; Skill Gap Roadmap — AI Powered Career Guidance</title>
+    <title>Careers, Skill Gaps &amp; 90-Day Roadmap — AI Career Coach OS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
@@ -11,23 +11,23 @@
   <body>
     <div class="app-shell">
       <aside class="app-sidebar" aria-label="Workspace navigation">
-        <a href="index.html" class="sidebar-brand">AI Powered Career Guidance</a>
+        <a href="index.html" class="sidebar-brand">AI Career Coach OS</a>
         <nav class="sidebar-nav">
-          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Career OS Dashboard</span></a>
           <a href="upload.html" class="sidebar-link"><i class="bi bi-cloud-arrow-up"></i><span>Upload Resume</span></a>
           <a href="analysis.html" class="sidebar-link"><i class="bi bi-sliders"></i><span>Analysis &amp; Scoring</span></a>
-          <a href="career_roadmap.html" class="sidebar-link active"><i class="bi bi-signpost-split"></i><span>Careers &amp; Skill Gap</span></a>
-          <a href="jobs.html" class="sidebar-link"><i class="bi bi-briefcase"></i><span>Job Discovery</span></a>
+          <a href="career_roadmap.html" class="sidebar-link active"><i class="bi bi-signpost-split"></i><span>Careers &amp; Roadmap</span></a>
+          <a href="jobs.html" class="sidebar-link"><i class="bi bi-briefcase"></i><span>Job Matching</span></a>
         </nav>
         <div class="sidebar-footer">
-          <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="sidebar-profile-row">
             <img data-user-avatar class="user-avatar" alt="User avatar" referrerpolicy="no-referrer" />
-            <div class="min-w-0">
-              <div class="small fw-semibold text-white text-truncate" data-user-name>Candidate</div>
-              <div class="text-truncate" style="font-size: 0.74rem; color: #94a3b8;" data-user-email></div>
+            <div class="sidebar-profile-meta">
+              <div class="sidebar-profile-name" data-user-name>Candidate</div>
+              <div class="sidebar-profile-email" data-user-email></div>
             </div>
           </div>
-          <button type="button" data-logout-btn class="btn btn-sm btn-outline-light w-100">Sign Out</button>
+          <button type="button" data-logout-btn class="btn btn-sm btn-outline-clean w-100">Sign Out</button>
         </div>
       </aside>
 
@@ -37,87 +37,134 @@
             <button class="btn btn-outline-clean btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
               <i class="bi bi-list"></i>
             </button>
-            <div class="small text-secondary">
-              <span>Workspace</span>
-              <span class="mx-1">/</span>
-              <strong class="text-dark">Career Paths &amp; 30/60/90-Day Skill Gap Roadmap</strong>
+            <div class="text-secondary">
+              <span>Career OS</span>
+              <span class="mx-1 text-muted">/</span>
+              <strong class="text-bright">Skill Gap Matrix, Skills Tracker &amp; Week-by-Week Roadmap</strong>
             </div>
           </div>
-          <button id="save-roadmap-btn" type="button" class="btn btn-primary-cobalt btn-sm" disabled>Save Roadmap to Firestore</button>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="notif-bell-btn" data-bs-toggle="offcanvas" data-bs-target="#notificationsOffcanvas" aria-label="Career notifications">
+              <i class="bi bi-bell"></i>
+              <span id="notif-unread-badge" class="notif-count-badge d-none">0</span>
+            </button>
+            <button id="save-roadmap-btn" type="button" class="btn btn-primary-cobalt btn-sm" disabled>Save Roadmap Snapshot</button>
+          </div>
         </header>
 
         <main class="app-content">
           <div class="mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
             <div>
-              <h1 class="h3 fw-bold mb-1">Career Recommendations &amp; Skill Gap Analysis</h1>
-              <p class="text-secondary small mb-0">
-                Inspect top-matched paths or select any alternative career track to generate a tailored 30, 60, and 90-day improvement plan.
+              <span class="bento-eyebrow">Target Career Architecture</span>
+              <h1 class="page-title-xl mb-1">Career Paths, Skill Gaps &amp; 90-Day Roadmap</h1>
+              <p class="body-readable mb-0">
+                Select your target role to inspect market-demand skill gaps, track mastery stages, and complete your Week 1–12 execution timeline.
               </p>
             </div>
-            <div style="min-width: 260px;">
-              <label for="target-career-select" class="form-label small fw-semibold mb-1">Explore Target Career Path</label>
-              <select id="target-career-select" class="form-select form-select-sm"></select>
+            <div style="min-width: 270px;">
+              <label for="target-career-select" class="form-label fw-semibold mb-1 text-bright">Target / Dream Career Track</label>
+              <select id="target-career-select" class="form-select"></select>
             </div>
           </div>
 
-          <!-- Career Path Cards -->
-          <section class="mb-4">
-            <h2 class="h6 fw-bold mb-3">Ranked Career Path Matches</h2>
-            <div id="career-paths-grid" class="row g-3"></div>
-          </section>
-
-          <!-- Skill Gap Comparison -->
-          <section class="surface-card mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <div>
-                <h2 class="h6 fw-bold mb-0">Skill Gap Breakdown: <span id="selected-role-heading" class="text-primary">--</span></h2>
-                <div class="small text-secondary">Comparing your verified skills against target role and matched job requirements.</div>
+          <!-- Dream Job Readiness Bar with Conic Dial -->
+          <section class="surface-navy mb-4" id="career-dream-banner">
+            <div class="row align-items-center g-4">
+              <div class="col-lg-8">
+                <span class="bento-eyebrow">Dream Job Readiness Tracker</span>
+                <h2 class="section-title-lg text-white mb-1" id="dream-banner-role">AI/ML Engineer</h2>
+                <p class="text-secondary mb-0" id="dream-banner-summary">Calculating current readiness...</p>
               </div>
-            </div>
-            <div class="row g-4">
-              <div class="col-md-5">
-                <h3 class="small fw-bold text-success mb-2">Existing Verified Skills</h3>
-                <div id="existing-skills-list" class="small text-dark"></div>
-              </div>
-              <div class="col-md-7">
-                <h3 class="small fw-bold text-warning mb-2">Missing Skills &amp; Priority Matrix</h3>
-                <div class="table-responsive">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Skill</th>
-                        <th>Priority</th>
-                        <th>Recommended Course / Project</th>
-                      </tr>
-                    </thead>
-                    <tbody id="missing-skills-table"></tbody>
-                  </table>
+              <div class="col-lg-4 d-flex align-items-center justify-content-lg-end gap-3">
+                <div class="conic-dial conic-dial-lg" id="dream-banner-dial" style="--dial-pct: 0;">
+                  <span class="conic-dial-value" id="dream-banner-dial-pct">0%</span>
+                </div>
+                <div class="text-start text-lg-end">
+                  <div class="insight-metric text-white font-mono tabular-nums" id="dream-banner-score">0% / 90%</div>
+                  <div class="text-secondary" style="font-size: 0.88rem;">Current Readiness vs Target Benchmark</div>
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- 30 / 60 / 90 Day Roadmap -->
-          <section class="row g-4">
-            <div class="col-lg-4">
-              <div class="surface-card h-100">
-                <div class="small font-mono text-primary fw-semibold mb-1">PHASE 1</div>
-                <h2 class="h5 fw-bold mb-3">30-Day Foundation</h2>
-                <ul id="roadmap-30" class="small text-secondary ps-3 mb-0"></ul>
+          <!-- Career Path Cards -->
+          <section class="mb-4">
+            <span class="bento-eyebrow">Role Fit Intelligence</span>
+            <h2 class="section-title-lg mb-3">Ranked Career Path Matches</h2>
+            <div id="career-paths-grid" class="row g-3"></div>
+          </section>
+
+          <!-- Skill Gap Matrix (Importance, Market Demand, Difficulty, Est Time) -->
+          <section class="surface-card mb-4">
+            <div class="mb-3">
+              <span class="bento-eyebrow">Market-Benchmarked Gap Matrix</span>
+              <h2 class="card-title-md mb-1">Skill Gap Analyzer: <span id="selected-role-heading" class="text-primary">--</span></h2>
+              <div class="body-readable" style="font-size: 0.94rem;">Comparing your verified skills against market demand, difficulty, and estimated learning timeline.</div>
+            </div>
+            <div class="bento-subpanel mb-3">
+              <div class="fw-bold text-success mb-2">Existing Verified Skills</div>
+              <div id="existing-skills-list" class="text-secondary"></div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Missing Skill</th>
+                    <th>Importance Level</th>
+                    <th>Market Demand</th>
+                    <th>Difficulty</th>
+                    <th>Est. Learning Time</th>
+                    <th>Recommended Course &amp; Project</th>
+                  </tr>
+                </thead>
+                <tbody id="missing-skills-table"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Dedicated 5-Stage Skills Progress Tracker -->
+          <section class="surface-card mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+              <div>
+                <span class="bento-eyebrow">5-Stage Mastery Control</span>
+                <h2 class="card-title-md mb-1">Skills Progress Tracker (Not Started &rarr; Mastered)</h2>
+                <div class="text-secondary" style="font-size: 0.92rem;">Advancing a skill updates Dream Job Readiness and Job Fit scores immediately.</div>
               </div>
             </div>
-            <div class="col-lg-4">
-              <div class="surface-card h-100">
-                <div class="small font-mono text-primary fw-semibold mb-1">PHASE 2</div>
-                <h2 class="h5 fw-bold mb-3">60-Day Applied Build</h2>
-                <ul id="roadmap-60" class="small text-secondary ps-3 mb-0"></ul>
+            <div id="career-skills-tracker-grid" class="row g-3"></div>
+          </section>
+
+          <!-- Week-by-Week 30 / 60 / 90 Day Interactive Timeline -->
+          <section class="mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+              <div>
+                <span class="bento-eyebrow">Structured Execution Plan</span>
+                <h2 class="section-title-lg mb-0">Week-by-Week 30 / 60 / 90-Day Roadmap</h2>
               </div>
+              <div id="roadmap-completion-meta" class="font-mono fw-bold text-primary tabular-nums">0 / 12 Weeks Completed</div>
             </div>
-            <div class="col-lg-4">
-              <div class="surface-card h-100">
-                <div class="small font-mono text-primary fw-semibold mb-1">PHASE 3</div>
-                <h2 class="h5 fw-bold mb-3">90-Day Job Readiness</h2>
-                <ul id="roadmap-90" class="small text-secondary ps-3 mb-0"></ul>
+
+            <div class="row g-4">
+              <div class="col-lg-4">
+                <div class="surface-card h-100">
+                  <div class="bento-eyebrow">Phase 1 · Days 1–30</div>
+                  <h3 class="card-title-md mb-3">30-Day Foundation (Weeks 1–4)</h3>
+                  <div id="roadmap-30-weeks"></div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="surface-card h-100">
+                  <div class="bento-eyebrow">Phase 2 · Days 31–60</div>
+                  <h3 class="card-title-md mb-3">60-Day Applied Build (Weeks 5–8)</h3>
+                  <div id="roadmap-60-weeks"></div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="surface-card h-100">
+                  <div class="bento-eyebrow">Phase 3 · Days 61–90</div>
+                  <h3 class="card-title-md mb-3">90-Day Interview &amp; Apply (Weeks 9–12)</h3>
+                  <div id="roadmap-90-weeks"></div>
+                </div>
               </div>
             </div>
           </section>
@@ -125,19 +172,37 @@
       </div>
     </div>
 
-    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar">
-      <div class="offcanvas-header border-bottom border-secondary">
-        <span class="fw-bold">AI Powered Career Guidance</span>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <!-- Notifications Offcanvas Drawer -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="notificationsOffcanvas" aria-labelledby="notificationsLabel">
+      <div class="offcanvas-header border-bottom">
+        <div>
+          <h5 class="offcanvas-title fw-bold" id="notificationsLabel">Career Intelligence Alerts</h5>
+          <div class="text-secondary" style="font-size: 0.88rem;">Milestones, job eligibility shifts &amp; trending skills</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--bg-surface-sub);">
+          <span class="fw-semibold text-bright" style="font-size: 0.92rem;">Recent Activity</span>
+          <button id="notif-mark-read-btn" type="button" class="btn btn-outline-clean btn-sm">Mark all read</button>
+        </div>
+        <div id="notif-drawer-list"></div>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom">
+        <span class="fw-bold text-bright">AI Career Coach OS</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
       </div>
       <div class="offcanvas-body">
         <nav class="d-flex flex-column gap-2">
-          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+          <a href="dashboard.html" class="sidebar-link">Career OS Dashboard</a>
           <a href="upload.html" class="sidebar-link">Upload Resume</a>
           <a href="analysis.html" class="sidebar-link">Analysis &amp; Scoring</a>
-          <a href="career_roadmap.html" class="sidebar-link active">Careers &amp; Skill Gap</a>
-          <a href="jobs.html" class="sidebar-link">Job Discovery</a>
-          <button type="button" data-logout-btn class="btn btn-outline-light btn-sm mt-3">Sign Out</button>
+          <a href="career_roadmap.html" class="sidebar-link active">Careers &amp; Roadmap</a>
+          <a href="jobs.html" class="sidebar-link">Job Matching</a>
+          <button type="button" data-logout-btn class="btn btn-outline-clean btn-sm mt-3">Sign Out</button>
         </nav>
       </div>
     </div>

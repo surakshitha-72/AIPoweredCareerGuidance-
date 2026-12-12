@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AI Powered Career Guidance</title>
-    <meta name="description" content="Intelligent resume analysis, explainable profile scoring, career path recommendations, skill gap roadmaps, and job discovery powered by Google Gemini and FastAPI." />
+    <meta name="description" content="Intelligent resume analysis, explainable profile scoring, career path recommendations, skill gap roadmaps, and job discovery powered by Google Gemini and Node.js." />
     <meta property="og:title" content="AI Powered Career Guidance" />
     <meta property="og:description" content="Discover your career path with evidence-backed AI resume analysis, skill gap roadmaps, and matched job opportunities." />
     <meta property="og:type" content="website" />
@@ -41,23 +41,23 @@
           <div class="row align-items-center g-5">
             <div class="col-lg-6">
               <div class="meta-inline mb-3">
-                <span>Resume Intelligence</span>
+                <span>AI Career Coach</span>
                 <span class="meta-sep">/</span>
-                <span>Explainable Scoring</span>
+                <span>40/40/10/10 Job Fit</span>
                 <span class="meta-sep">/</span>
-                <span>Job Discovery</span>
+                <span>Market Intelligence</span>
               </div>
-              <h1 class="hero-headline mb-3">Discover Your Career Path with AI</h1>
+              <h1 class="hero-headline mb-3">Your AI Career Coach &amp; Career Intelligence OS</h1>
               <p class="hero-subcopy mb-4">
-                Analyze your resume across academic performance, technical projects, skills, certifications, and internships. Get transparent profile scores, targeted career paths, 30/60/90-day skill roadmaps, and matched job openings from authorized sources.
+                Analyze your resume across skills, projects, certifications, and academics. Rank jobs using our 40% Skills + 40% Projects + 10% Certifications + 10% Education model, track skill mastery stages, follow a 12-week upskilling roadmap, and chat with an evidence-grounded Gemini Career Coach.
               </p>
               <div class="d-flex flex-wrap align-items-center gap-3">
                 <button type="button" data-google-signin data-redirect="upload.html" class="btn btn-navy">
-                  Get Started
+                  Upload Resume &amp; Start
                 </button>
                 <button type="button" data-google-signin data-redirect="dashboard.html" class="btn btn-outline-clean d-inline-flex align-items-center gap-2">
                   <i class="bi bi-google"></i>
-                  <span>Sign in with Google</span>
+                  <span>Open Career OS Dashboard</span>
                 </button>
               </div>
             </div>
@@ -73,22 +73,22 @@
           </div>
 
           <!-- Quantified Summary Row -->
-          <div class="row g-4 mt-4 pt-4 border-top">
+          <div class="row g-4 mt-4 pt-4 border-top" style="border-color: var(--border-hairline) !important;">
             <div class="col-6 col-md-3">
-              <div class="font-display fw-bold fs-4 text-dark tabular-nums">7 Parameters</div>
-              <div class="text-secondary small">Weighted, evidence-backed profile evaluation</div>
+              <div class="font-display fw-bold fs-4 text-bright tabular-nums">40 / 40 / 10 / 10</div>
+              <div class="text-secondary">Skills, Projects, Certs &amp; Education fit formula</div>
             </div>
             <div class="col-6 col-md-3">
-              <div class="font-display fw-bold fs-4 text-dark tabular-nums">10 Career Tracks</div>
-              <div class="text-secondary small">Role fit ranking with project &amp; skill gaps</div>
+              <div class="font-display fw-bold fs-4 text-bright tabular-nums">12-Week Roadmap</div>
+              <div class="text-secondary">Personalized Courses, Projects &amp; Interview Prep</div>
             </div>
             <div class="col-6 col-md-3">
-              <div class="font-display fw-bold fs-4 text-dark tabular-nums">30 / 60 / 90 Days</div>
-              <div class="text-secondary small">Structured action roadmap from missing skills</div>
+              <div class="font-display fw-bold fs-4 text-bright tabular-nums">8 Global Platforms</div>
+              <div class="text-secondary">Trending skills &amp; hiring demand heatmap</div>
             </div>
             <div class="col-6 col-md-3">
-              <div class="font-display fw-bold fs-4 text-dark tabular-nums">PDF &amp; DOCX</div>
-              <div class="text-secondary small">PyMuPDF &amp; python-docx parsing with OCR option</div>
+              <div class="font-display fw-bold fs-4 text-bright tabular-nums">Gemini Coach</div>
+              <div class="text-secondary">Conversational mentor grounded in your profile</div>
             </div>
           </div>
         </div>
@@ -99,13 +99,13 @@
         <div class="container py-4">
           <div class="row align-items-end mb-5 g-3">
             <div class="col-lg-7">
-              <h2 class="section-heading mb-2">Built for evidence-based career decisions</h2>
-              <p class="text-secondary mb-0">
-                Every score, weakness explanation, and job match cites concrete evidence from your verified resume rather than inventing missing credentials.
+              <h2 class="section-heading mb-2">Built for evidence-based career progression</h2>
+              <p class="body-readable mb-0">
+                Every readiness score, job match tier, and weekly milestone cites verified evidence from your resume, projects, and live skills progress tracker.
               </p>
             </div>
             <div class="col-lg-5 text-lg-end">
-              <a href="jobs.html" class="nav-text-link">Explore Job Discovery &rarr;</a>
+              <a href="jobs.html" class="nav-text-link">Explore 3-Tier Job Matching &rarr;</a>
             </div>
           </div>
 
@@ -113,44 +113,14 @@
             <div class="col-md-6 col-lg-3">
               <article class="surface-card h-100 d-flex flex-column">
                 <div class="mb-3 text-primary fs-4"><i class="bi bi-file-earmark-text"></i></div>
-                <h3 class="h5 fw-bold mb-2">Resume Analysis</h3>
-                <p class="text-secondary small mb-3 flex-grow-1">
-                  Extract PDF and DOCX resumes with PyMuPDF and python-docx, verify parsed fields, flag missing sections, and analyze 7 core dimensions with Gemini.
+                <h3 class="card-title-md mb-2">Resume Extraction</h3>
+                <p class="text-secondary mb-3 flex-grow-1">
+                  Parse PDF and DOCX resumes locally or with Gemini OCR fallback, flag missing sections, and score 7 transparent profile dimensions.
                 </p>
                 <div class="meta-inline">
                   <span>Zero fabrication</span>
                   <span class="meta-sep">·</span>
-                  <span>Editable fields</span>
-                </div>
-              </article>
-            </div>
-
-            <div class="col-md-6 col-lg-3">
-              <article class="surface-card h-100 d-flex flex-column">
-                <div class="mb-3 text-primary fs-4"><i class="bi bi-compass"></i></div>
-                <h3 class="h5 fw-bold mb-2">Career Recommendations</h3>
-                <p class="text-secondary small mb-3 flex-grow-1">
-                  Rank fit across AI/ML Engineer, Data Scientist, Full Stack Developer, Cloud Engineer, and 6 more tracks with transparent reasoning.
-                </p>
-                <div class="meta-inline">
-                  <span>10 role tracks</span>
-                  <span class="meta-sep">·</span>
-                  <span>Alternative paths</span>
-                </div>
-              </article>
-            </div>
-
-            <div class="col-md-6 col-lg-3">
-              <article class="surface-card h-100 d-flex flex-column">
-                <div class="mb-3 text-primary fs-4"><i class="bi bi-layers"></i></div>
-                <h3 class="h5 fw-bold mb-2">Skill Gap Analysis</h3>
-                <p class="text-secondary small mb-3 flex-grow-1">
-                  Compare your current skills against target role requirements and generate prioritized 30-day, 60-day, and 90-day learning roadmaps.
-                </p>
-                <div class="meta-inline">
-                  <span>Priority levels</span>
-                  <span class="meta-sep">·</span>
-                  <span>Project ideas</span>
+                  <span>Editable profile</span>
                 </div>
               </article>
             </div>
@@ -158,14 +128,44 @@
             <div class="col-md-6 col-lg-3">
               <article class="surface-card h-100 d-flex flex-column">
                 <div class="mb-3 text-primary fs-4"><i class="bi bi-briefcase"></i></div>
-                <h3 class="h5 fw-bold mb-2">Job Discovery</h3>
-                <p class="text-secondary small mb-3 flex-grow-1">
-                  Semantic matching via sentence-transformers and scikit-learn against authorized job feeds, with direct application links and resume readiness.
+                <h3 class="card-title-md mb-2">3-Tier Job Fit</h3>
+                <p class="text-secondary mb-3 flex-grow-1">
+                  Automatically classify openings into Eligible Now (&ge;80%), Needs Upgrade (50–79%), and Long Term Goals with exact skill and project gaps.
                 </p>
                 <div class="meta-inline">
-                  <span>Explainable match %</span>
+                  <span>Matched projects</span>
                   <span class="meta-sep">·</span>
-                  <span>Multi-filter</span>
+                  <span>Missing tools</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <article class="surface-card h-100 d-flex flex-column">
+                <div class="mb-3 text-primary fs-4"><i class="bi bi-layers"></i></div>
+                <h3 class="card-title-md mb-2">Skill &amp; Dream Tracker</h3>
+                <p class="text-secondary mb-3 flex-grow-1">
+                  Track skills across 5 mastery stages, measure Dream Job readiness vs 90% target, and follow a week-by-week 30/60/90-day roadmap.
+                </p>
+                <div class="meta-inline">
+                  <span>Market demand</span>
+                  <span class="meta-sep">·</span>
+                  <span>Weekly goals</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <article class="surface-card h-100 d-flex flex-column">
+                <div class="mb-3 text-primary fs-4"><i class="bi bi-chat-dots"></i></div>
+                <h3 class="card-title-md mb-2">AI Career Coach</h3>
+                <p class="text-secondary mb-3 flex-grow-1">
+                  Ask what skills to learn next, why a job fits, or which flagship project boosts your readiness — answered using your real data.
+                </p>
+                <div class="meta-inline">
+                  <span>Demand heatmap</span>
+                  <span class="meta-sep">·</span>
+                  <span>Smart alerts</span>
                 </div>
               </article>
             </div>
@@ -174,7 +174,7 @@
       </section>
 
       <!-- How It Works Section -->
-      <section id="how-it-works" class="py-5 bg-white border-top border-bottom">
+      <section id="how-it-works" class="py-5 section-surface-alt">
         <div class="container py-4">
           <div class="row g-5 align-items-center">
             <div class="col-lg-6">
@@ -227,12 +227,12 @@
               <div class="surface-navy">
                 <h2 class="h3 fw-bold text-white mb-3">Architecture built for transparency and privacy</h2>
                 <p class="text-light opacity-75 mb-4">
-                  AI Powered Career Guidance pairs a FastAPI Python backend with Google Gemini, sentence-transformers, scikit-learn, Firebase Authentication, and Firestore security rules. No external job passwords are stored, no scraping bypasses are used, and application pages are opened directly from authorized sources.
+                  AI Powered Career Guidance pairs a Node.js Express backend with Google Gemini embeddings and structured analysis, Firebase Authentication, and Firestore security rules. No external job passwords are stored, no scraping bypasses are used, and application pages are opened directly from authorized sources.
                 </p>
                 <div class="row g-3 pt-2 border-top border-secondary border-opacity-25">
                   <div class="col-sm-4">
-                    <div class="fw-semibold text-white">FastAPI + Python 3.11</div>
-                    <div class="small text-light opacity-75">Modular NLP &amp; scoring</div>
+                    <div class="fw-semibold text-white">Node.js + Express</div>
+                    <div class="small text-light opacity-75">Modular API &amp; scoring</div>
                   </div>
                   <div class="col-sm-4">
                     <div class="fw-semibold text-white">Google Gemini SDK</div>
@@ -259,7 +259,7 @@
       </section>
     </main>
 
-    <footer class="bg-white border-top py-4">
+    <footer class="site-footer py-4">
       <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
         <div class="small text-secondary">
           AI Powered Career Guidance &mdash; Evidence-backed career intelligence for students and job seekers.

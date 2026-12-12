@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,23 +11,23 @@
   <body>
     <div class="app-shell">
       <aside class="app-sidebar" aria-label="Workspace navigation">
-        <a href="index.html" class="sidebar-brand">AI Powered Career Guidance</a>
+        <a href="index.html" class="sidebar-brand">AI Career Coach OS</a>
         <nav class="sidebar-nav">
-          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Career OS Dashboard</span></a>
           <a href="upload.html" class="sidebar-link active"><i class="bi bi-cloud-arrow-up"></i><span>Upload Resume</span></a>
           <a href="analysis.html" class="sidebar-link"><i class="bi bi-sliders"></i><span>Analysis &amp; Scoring</span></a>
-          <a href="career_roadmap.html" class="sidebar-link"><i class="bi bi-signpost-split"></i><span>Careers &amp; Skill Gap</span></a>
-          <a href="jobs.html" class="sidebar-link"><i class="bi bi-briefcase"></i><span>Job Discovery</span></a>
+          <a href="career_roadmap.html" class="sidebar-link"><i class="bi bi-signpost-split"></i><span>Careers &amp; Roadmap</span></a>
+          <a href="jobs.html" class="sidebar-link"><i class="bi bi-briefcase"></i><span>Job Matching</span></a>
         </nav>
         <div class="sidebar-footer">
-          <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="sidebar-profile-row">
             <img data-user-avatar class="user-avatar" alt="User avatar" referrerpolicy="no-referrer" />
-            <div class="min-w-0">
-              <div class="small fw-semibold text-white text-truncate" data-user-name>Candidate</div>
-              <div class="text-truncate" style="font-size: 0.74rem; color: #94a3b8;" data-user-email></div>
+            <div class="sidebar-profile-meta">
+              <div class="sidebar-profile-name" data-user-name>Candidate</div>
+              <div class="sidebar-profile-email" data-user-email></div>
             </div>
           </div>
-          <button type="button" data-logout-btn class="btn btn-sm btn-outline-light w-100">Sign Out</button>
+          <button type="button" data-logout-btn class="btn btn-sm btn-outline-clean w-100">Sign Out</button>
         </div>
       </aside>
 
@@ -37,20 +37,27 @@
             <button class="btn btn-outline-clean btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
               <i class="bi bi-list"></i>
             </button>
-            <div class="small text-secondary">
-              <span>Workspace</span>
-              <span class="mx-1">/</span>
-              <strong class="text-dark">Upload &amp; Verify Resume</strong>
+            <div class="text-secondary">
+              <span>Career OS</span>
+              <span class="mx-1 text-muted">/</span>
+              <strong class="text-bright">Upload &amp; Verify Resume</strong>
             </div>
           </div>
-          <span id="upload-backend-badge" class="small text-secondary">Checking Python API...</span>
+          <div class="d-flex align-items-center gap-2">
+            <span id="upload-backend-badge" class="text-secondary d-none d-md-inline" style="font-size: 0.88rem;">Checking API...</span>
+            <button type="button" class="notif-bell-btn" data-bs-toggle="offcanvas" data-bs-target="#notificationsOffcanvas" aria-label="Career notifications">
+              <i class="bi bi-bell"></i>
+              <span id="notif-unread-badge" class="notif-count-badge d-none">0</span>
+            </button>
+          </div>
         </header>
 
         <main class="app-content">
           <div class="mb-4">
-            <h1 class="h3 fw-bold mb-1">Upload &amp; Verify Resume</h1>
-            <p class="text-secondary small mb-0">
-              Supported formats: PDF and DOCX up to 10 MB. Verify extracted text before running AI analysis to ensure accuracy.
+            <span class="bento-eyebrow">Document Ingestion &amp; OCR</span>
+            <h1 class="page-title-xl mb-1">Upload &amp; Verify Resume</h1>
+            <p class="body-readable mb-0">
+              Supported formats: PDF and DOCX up to 10 MB. Verify extracted text before running AI analysis and 40/40/10/10 career matching.
             </p>
           </div>
 
@@ -58,36 +65,37 @@
             <!-- Left Column: Upload & Consent -->
             <div class="col-lg-5">
               <div class="surface-card mb-4">
-                <h2 class="h6 fw-bold mb-3">01. Select Resume File</h2>
+                <span class="bento-eyebrow">Step 01</span>
+                <h2 class="card-title-md mb-3">Select Resume File</h2>
 
                 <div id="dropzone" class="upload-dropzone mb-3" tabindex="0" role="button" aria-label="Upload PDF or DOCX resume">
                   <div class="fs-2 text-primary mb-2"><i class="bi bi-file-earmark-arrow-up"></i></div>
-                  <div class="fw-semibold text-dark mb-1">Drag and drop your PDF or DOCX here</div>
+                  <div class="fw-semibold text-bright mb-1">Drag and drop your PDF or DOCX here</div>
                   <div class="small text-secondary mb-3">Maximum file size: 10 MB</div>
                   <input id="resume-file-input" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="d-none" />
                   <button id="choose-file-btn" type="button" class="btn btn-outline-clean btn-sm">Choose File</button>
                 </div>
 
                 <div id="selected-file-info" class="small text-secondary mb-3 d-none">
-                  Selected: <strong id="selected-file-name" class="text-dark"></strong> (<span id="selected-file-size" class="tabular-nums"></span>)
+                  Selected: <strong id="selected-file-name" class="text-bright"></strong> (<span id="selected-file-size" class="tabular-nums"></span>)
                 </div>
 
                 <div class="form-check mb-3">
                   <input class="form-check-input" type="checkbox" id="ocr-toggle" />
-                  <label class="form-check-label small" for="ocr-toggle">
-                    Enable OCR fallback for scanned image PDFs (requires Tesseract on Python backend)
+                  <label class="form-check-label small text-secondary" for="ocr-toggle">
+                    Enable Gemini OCR fallback for scanned image PDFs
                   </label>
                 </div>
 
                 <div class="form-check mb-3">
                   <input class="form-check-input" type="checkbox" id="consent-checkbox" />
-                  <label class="form-check-label small" for="consent-checkbox">
+                  <label class="form-check-label small text-secondary" for="consent-checkbox">
                     I consent to extracting, analyzing, and securely storing my resume in my private Firestore account for career guidance.
                   </label>
                 </div>
 
                 <div class="d-grid gap-2">
-                  <button id="extract-btn" type="button" class="btn btn-navy" disabled>
+                  <button id="extract-btn" type="button" class="btn btn-primary-cobalt" disabled>
                     Extract &amp; Inspect Text
                   </button>
                 </div>
@@ -95,7 +103,8 @@
 
               <!-- Sample Resumes for Development / Testing -->
               <div class="surface-card">
-                <h2 class="h6 fw-bold mb-2">Sample Test Resumes (Demo Only)</h2>
+                <span class="bento-eyebrow">Quick Test Profiles</span>
+                <h2 class="card-title-md mb-2">Sample Test Resumes (Demo Only)</h2>
                 <p class="small text-secondary mb-3">
                   Load a clearly labeled sample resume to test extraction, scoring, and job matching workflows without uploading a personal file.
                 </p>
@@ -107,7 +116,10 @@
             <div class="col-lg-7">
               <div class="surface-card h-100 d-flex flex-column">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                  <h2 class="h6 fw-bold mb-0">02. Verify Extracted Information</h2>
+                  <div>
+                    <span class="bento-eyebrow">Step 02</span>
+                    <h2 class="card-title-md mb-0">Verify Extracted Information</h2>
+                  </div>
                   <span id="extraction-method-label" class="small text-secondary font-mono">Waiting for input</span>
                 </div>
 
@@ -116,7 +128,7 @@
                   <span id="missing-sections-list"></span>
                 </div>
 
-                <label for="extracted-text-editor" class="form-label small fw-semibold">
+                <label for="extracted-text-editor" class="form-label small fw-semibold text-secondary">
                   Extracted Resume Text (Editable before analysis — no missing facts are invented)
                 </label>
                 <textarea
@@ -145,7 +157,8 @@
 
           <!-- User's Stored Resumes List -->
           <section class="surface-card mt-4">
-            <h2 class="h6 fw-bold mb-3">Your Stored Resumes</h2>
+            <span class="bento-eyebrow">Saved Vault</span>
+            <h2 class="card-title-md mb-3">Your Stored Resumes</h2>
             <div class="table-responsive">
               <table class="data-table">
                 <thead>
@@ -167,24 +180,41 @@
       </div>
     </div>
 
-    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar">
-      <div class="offcanvas-header border-bottom border-secondary">
-        <span class="fw-bold">AI Powered Career Guidance</span>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="notificationsOffcanvas" aria-labelledby="notificationsLabel">
+      <div class="offcanvas-header border-bottom">
+        <div>
+          <h5 class="offcanvas-title fw-bold" id="notificationsLabel">Career Intelligence Alerts</h5>
+          <div class="text-secondary" style="font-size: 0.88rem;">Milestones, job eligibility shifts &amp; trending skills</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--bg-surface-sub);">
+          <span class="fw-semibold text-bright" style="font-size: 0.92rem;">Recent Activity</span>
+          <button id="notif-mark-read-btn" type="button" class="btn btn-outline-clean btn-sm">Mark all read</button>
+        </div>
+        <div id="notif-drawer-list"></div>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom">
+        <span class="fw-bold text-bright">AI Career Coach OS</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
       </div>
       <div class="offcanvas-body">
         <nav class="d-flex flex-column gap-2">
-          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+          <a href="dashboard.html" class="sidebar-link">Career OS Dashboard</a>
           <a href="upload.html" class="sidebar-link active">Upload Resume</a>
           <a href="analysis.html" class="sidebar-link">Analysis &amp; Scoring</a>
-          <a href="career_roadmap.html" class="sidebar-link">Careers &amp; Skill Gap</a>
-          <a href="jobs.html" class="sidebar-link">Job Discovery</a>
-          <button type="button" data-logout-btn class="btn btn-outline-light btn-sm mt-3">Sign Out</button>
+          <a href="career_roadmap.html" class="sidebar-link">Careers &amp; Roadmap</a>
+          <a href="jobs.html" class="sidebar-link">Job Matching</a>
+          <button type="button" data-logout-btn class="btn btn-outline-clean btn-sm mt-3">Sign Out</button>
         </nav>
       </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script type="module" src="js/resume.js"></script>
+    <script type="module" src="js/resume.js?v=20261211c"></script>
   </body>
 </html>

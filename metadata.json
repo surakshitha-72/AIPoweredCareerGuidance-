@@ -1,6 +1,6 @@
 {
   "name": "AI Powered Career Guidance",
-  "description": "Intelligent resume analysis, explainable profile scoring, career path recommendations, skill gap roadmaps, and job discovery powered by Google Gemini and FastAPI.",
+  "description": "AI Career Coach & Career Intelligence platform with resume extraction, 40/40/10/10 explainable job matching, skill gap roadmaps, market intelligence, and conversational coaching powered by Google Gemini and Node.js.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

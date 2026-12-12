@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Job Discovery — AI Powered Career Guidance</title>
+    <title>Intelligent Job Matching — AI Career Coach OS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
@@ -11,23 +11,23 @@
   <body>
     <div class="app-shell">
       <aside class="app-sidebar" aria-label="Workspace navigation">
-        <a href="index.html" class="sidebar-brand">AI Powered Career Guidance</a>
+        <a href="index.html" class="sidebar-brand">AI Career Coach OS</a>
         <nav class="sidebar-nav">
-          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+          <a href="dashboard.html" class="sidebar-link"><i class="bi bi-grid"></i><span>Career OS Dashboard</span></a>
           <a href="upload.html" class="sidebar-link"><i class="bi bi-cloud-arrow-up"></i><span>Upload Resume</span></a>
           <a href="analysis.html" class="sidebar-link"><i class="bi bi-sliders"></i><span>Analysis &amp; Scoring</span></a>
-          <a href="career_roadmap.html" class="sidebar-link"><i class="bi bi-signpost-split"></i><span>Careers &amp; Skill Gap</span></a>
-          <a href="jobs.html" class="sidebar-link active"><i class="bi bi-briefcase"></i><span>Job Discovery</span></a>
+          <a href="career_roadmap.html" class="sidebar-link"><i class="bi bi-signpost-split"></i><span>Careers &amp; Roadmap</span></a>
+          <a href="jobs.html" class="sidebar-link active"><i class="bi bi-briefcase"></i><span>Job Matching</span></a>
         </nav>
         <div class="sidebar-footer">
-          <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="sidebar-profile-row">
             <img data-user-avatar class="user-avatar" alt="User avatar" referrerpolicy="no-referrer" />
-            <div class="min-w-0">
-              <div class="small fw-semibold text-white text-truncate" data-user-name>Candidate</div>
-              <div class="text-truncate" style="font-size: 0.74rem; color: #94a3b8;" data-user-email></div>
+            <div class="sidebar-profile-meta">
+              <div class="sidebar-profile-name" data-user-name>Candidate</div>
+              <div class="sidebar-profile-email" data-user-email></div>
             </div>
           </div>
-          <button type="button" data-logout-btn class="btn btn-sm btn-outline-light w-100">Sign Out</button>
+          <button type="button" data-logout-btn class="btn btn-sm btn-outline-clean w-100">Sign Out</button>
         </div>
       </aside>
 
@@ -37,62 +37,90 @@
             <button class="btn btn-outline-clean btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
               <i class="bi bi-list"></i>
             </button>
-            <div class="small text-secondary">
-              <span>Workspace</span>
-              <span class="mx-1">/</span>
-              <strong class="text-dark">Job Discovery &amp; Direct Application</strong>
+            <div class="text-secondary">
+              <span>Career OS</span>
+              <span class="mx-1 text-muted">/</span>
+              <strong class="text-bright">40/40/10/10 Job Matching &amp; Categorization</strong>
             </div>
           </div>
-          <span id="jobs-source-notice" class="small text-secondary">Loading sources...</span>
+          <div class="d-flex align-items-center gap-2">
+            <span id="jobs-source-notice" class="text-secondary d-none d-md-inline" style="font-size: 0.88rem;">Loading sources...</span>
+            <button type="button" class="notif-bell-btn" data-bs-toggle="offcanvas" data-bs-target="#notificationsOffcanvas" aria-label="Career notifications">
+              <i class="bi bi-bell"></i>
+              <span id="notif-unread-badge" class="notif-count-badge d-none">0</span>
+            </button>
+          </div>
         </header>
 
         <main class="app-content">
-          <div class="mb-4">
-            <h1 class="h3 fw-bold mb-1">Recommended Job Openings</h1>
-            <p class="text-secondary small mb-0">
-              Matched against your verified skills, projects, and experience. Listings clearly indicate whether they come from an authorized platform API or labeled development sample data.
-            </p>
+          <div class="mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3">
+            <div>
+              <span class="bento-eyebrow">3-Tier Opportunity Engine</span>
+              <h1 class="page-title-xl mb-1">Intelligent Job Matching</h1>
+              <p class="body-readable mb-0">
+                Ranked descending by <strong class="text-bright">40% Skills · 40% Projects · 10% Certifications · 10% Education</strong> with full match rationale and learning paths.
+              </p>
+            </div>
+            <div class="segmented-bar" id="job-category-tabs" role="tablist" aria-label="Job Eligibility Tiers">
+              <button type="button" class="segmented-btn active" data-tier="all">All Roles (<span id="tier-count-all">0</span>)</button>
+              <button type="button" class="segmented-btn" data-tier="eligible_now">Eligible Now &ge;80% (<span id="tier-count-eligible">0</span>)</button>
+              <button type="button" class="segmented-btn" data-tier="needs_skill_upgrade">Needs Upgrade 50–79% (<span id="tier-count-upgrade">0</span>)</button>
+              <button type="button" class="segmented-btn" data-tier="long_term_goals">Long Term &lt;50% (<span id="tier-count-longterm">0</span>)</button>
+            </div>
           </div>
 
           <div class="runtime-notice mb-4">
-            <strong>Transparency Notice:</strong> Clicking <em>Apply Now</em> opens the original external job application page and keeps your verified resume ready for download. An application is never marked as submitted unless confirmed by an authorized platform API.
+            <strong>Transparency Notice:</strong> Clicking <em>Apply Now</em> opens the official platform job page and keeps your verified resume ready for download. Applications are never claimed as submitted without platform confirmation.
           </div>
 
           <!-- Filter Bar -->
           <section class="surface-card mb-4">
             <div class="row g-3 align-items-end">
               <div class="col-md-3">
-                <label for="filter-role" class="form-label small fw-semibold">Job Role / Keyword</label>
-                <input id="filter-role" type="text" class="form-control form-control-sm" placeholder="e.g. AI/ML, Python, Data" />
+                <label for="filter-role" class="form-label fw-semibold">Job Role / Keyword</label>
+                <input id="filter-role" type="text" class="form-control" placeholder="e.g. AI Engineer, RAG, Python" />
               </div>
               <div class="col-md-2">
-                <label for="filter-company" class="form-label small fw-semibold">Company</label>
-                <input id="filter-company" type="text" class="form-control form-control-sm" placeholder="Any company" />
-              </div>
-              <div class="col-md-2">
-                <label for="filter-location" class="form-label small fw-semibold">Location</label>
-                <input id="filter-location" type="text" class="form-control form-control-sm" placeholder="e.g. Hyderabad, Remote" />
-              </div>
-              <div class="col-md-2">
-                <label for="filter-workmode" class="form-label small fw-semibold">Work Mode</label>
-                <select id="filter-workmode" class="form-select form-select-sm">
-                  <option value="">All Modes</option>
-                  <option value="Remote">Remote</option>
-                  <option value="Hybrid">Hybrid</option>
-                  <option value="Onsite">Onsite</option>
+                <label for="filter-platform" class="form-label fw-semibold">Platform</label>
+                <select id="filter-platform" class="form-select">
+                  <option value="">All Platforms</option>
+                  <option value="LinkedIn">LinkedIn</option>
+                  <option value="Google Careers">Google Careers</option>
+                  <option value="Microsoft Careers">Microsoft Careers</option>
+                  <option value="Amazon Careers">Amazon Careers</option>
+                  <option value="Wellfound">Wellfound</option>
+                  <option value="Indeed">Indeed</option>
+                  <option value="Naukri">Naukri</option>
+                  <option value="Glassdoor">Glassdoor</option>
                 </select>
+              </div>
+              <div class="col-md-2">
+                <label for="filter-company" class="form-label fw-semibold">Company</label>
+                <input id="filter-company" type="text" class="form-control" placeholder="Any company" />
+              </div>
+              <div class="col-md-2">
+                <label for="filter-location" class="form-label fw-semibold">Location</label>
+                <input id="filter-location" type="text" class="form-control" placeholder="e.g. Hyderabad, Remote" />
               </div>
               <div class="col-md-3">
-                <label for="filter-jobtype" class="form-label small fw-semibold">Job Type</label>
-                <select id="filter-jobtype" class="form-select form-select-sm">
-                  <option value="">All Types</option>
-                  <option value="Internship">Internship</option>
-                  <option value="Full-time">Full-time</option>
-                </select>
+                <label for="filter-workmode" class="form-label fw-semibold">Work Mode &amp; Type</label>
+                <div class="d-flex gap-2">
+                  <select id="filter-workmode" class="form-select">
+                    <option value="">All Modes</option>
+                    <option value="Remote">Remote</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Onsite">Onsite</option>
+                  </select>
+                  <select id="filter-jobtype" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="Internship">Intern</option>
+                    <option value="Full-time">Full-time</option>
+                  </select>
+                </div>
               </div>
               <div class="col-md-4">
-                <label for="filter-experience" class="form-label small fw-semibold">Experience Level</label>
-                <select id="filter-experience" class="form-select form-select-sm">
+                <label for="filter-experience" class="form-label fw-semibold">Experience Level</label>
+                <select id="filter-experience" class="form-select">
                   <option value="">All Levels</option>
                   <option value="Fresher">Fresher / Student</option>
                   <option value="0-1">0-1 years</option>
@@ -101,32 +129,31 @@
                 </select>
               </div>
               <div class="col-md-5">
-                <div class="d-flex justify-content-between small mb-1">
-                  <label for="filter-minmatch" class="fw-semibold">Minimum Match %</label>
-                  <span id="filter-minmatch-val" class="font-mono fw-semibold tabular-nums">0%</span>
+                <div class="d-flex justify-content-between mb-1">
+                  <label for="filter-minmatch" class="fw-semibold">Minimum Fit Score %</label>
+                  <span id="filter-minmatch-val" class="font-mono fw-semibold tabular-nums text-primary">0%</span>
                 </div>
                 <input id="filter-minmatch" type="range" class="form-range" min="0" max="90" step="5" value="0" />
               </div>
               <div class="col-md-3 text-md-end">
-                <button id="reset-job-filters" type="button" class="btn btn-outline-clean btn-sm w-100">Reset Filters</button>
+                <button id="reset-job-filters" type="button" class="btn btn-outline-clean w-100">Reset Filters</button>
               </div>
             </div>
           </section>
 
           <div class="row g-4">
-            <!-- Job Results Column -->
             <div class="col-lg-8">
-              <div id="jobs-list" class="d-flex flex-column gap-3"></div>
+              <div id="jobs-list" class="d-flex flex-column gap-4"></div>
             </div>
 
-            <!-- Saved & Opened Applications Column -->
             <div class="col-lg-4">
               <div class="surface-card sticky-lg-top" style="top: 84px;">
-                <h2 class="h6 fw-bold mb-2">Saved &amp; Opened Applications</h2>
-                <p class="small text-secondary mb-3">
-                  Track roles you saved or opened on external platforms.
+                <span class="bento-eyebrow">Application Tracker</span>
+                <h2 class="card-title-md mb-2">Saved &amp; Opened Applications</h2>
+                <p class="body-readable mb-3" style="font-size: 0.92rem;">
+                  Track roles you bookmarked or opened on external career boards.
                 </p>
-                <div id="saved-jobs-panel" class="d-flex flex-column gap-2 small">
+                <div id="saved-jobs-panel" class="d-flex flex-column gap-2">
                   <div class="text-secondary">No saved jobs yet.</div>
                 </div>
               </div>
@@ -141,20 +168,20 @@
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title h6 fw-bold" id="apply-modal-title">Prepare Direct Application</h5>
+            <h5 class="modal-title fw-bold" id="apply-modal-title">Prepare Direct Application</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
-            <p class="small text-secondary mb-3" id="apply-modal-subtitle"></p>
-            <div class="border rounded p-3 mb-3 bg-light">
-              <div class="small fw-semibold mb-1">Selected Resume Ready for Upload</div>
-              <div id="apply-resume-name" class="small text-dark mb-2">No verified resume found yet.</div>
+            <p class="text-secondary mb-3" id="apply-modal-subtitle"></p>
+            <div class="bento-subpanel mb-3">
+              <div class="fw-semibold text-bright mb-1">Selected Resume Ready for Upload</div>
+              <div id="apply-resume-name" class="text-secondary mb-2">No verified resume found yet.</div>
               <button id="download-resume-txt-btn" type="button" class="btn btn-outline-clean btn-sm">
                 Download Verified Resume (.txt)
               </button>
             </div>
-            <div class="small text-secondary">
-              Opening the external application link records <strong>Application Page Opened</strong> in your dashboard—never claimed as submitted unless the job platform confirms via an authorized API.
+            <div class="text-secondary" style="font-size: 0.92rem;">
+              Opening the external application link records <strong>Application Page Opened</strong> in your workspace.
             </div>
           </div>
           <div class="modal-footer">
@@ -167,19 +194,37 @@
       </div>
     </div>
 
-    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar">
-      <div class="offcanvas-header border-bottom border-secondary">
-        <span class="fw-bold">AI Powered Career Guidance</span>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    <!-- Notifications Offcanvas Drawer -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="notificationsOffcanvas" aria-labelledby="notificationsLabel">
+      <div class="offcanvas-header border-bottom">
+        <div>
+          <h5 class="offcanvas-title fw-bold" id="notificationsLabel">Career Intelligence Alerts</h5>
+          <div class="text-secondary" style="font-size: 0.88rem;">Milestones, job eligibility shifts &amp; trending skills</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--bg-surface-sub);">
+          <span class="fw-semibold text-bright" style="font-size: 0.92rem;">Recent Activity</span>
+          <button id="notif-mark-read-btn" type="button" class="btn btn-outline-clean btn-sm">Mark all read</button>
+        </div>
+        <div id="notif-drawer-list"></div>
+      </div>
+    </div>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+      <div class="offcanvas-header border-bottom">
+        <span class="fw-bold text-bright">AI Career Coach OS</span>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
       </div>
       <div class="offcanvas-body">
         <nav class="d-flex flex-column gap-2">
-          <a href="dashboard.html" class="sidebar-link">Dashboard</a>
+          <a href="dashboard.html" class="sidebar-link">Career OS Dashboard</a>
           <a href="upload.html" class="sidebar-link">Upload Resume</a>
           <a href="analysis.html" class="sidebar-link">Analysis &amp; Scoring</a>
-          <a href="career_roadmap.html" class="sidebar-link">Careers &amp; Skill Gap</a>
-          <a href="jobs.html" class="sidebar-link active">Job Discovery</a>
-          <button type="button" data-logout-btn class="btn btn-outline-light btn-sm mt-3">Sign Out</button>
+          <a href="career_roadmap.html" class="sidebar-link">Careers &amp; Roadmap</a>
+          <a href="jobs.html" class="sidebar-link active">Job Matching</a>
+          <button type="button" data-logout-btn class="btn btn-outline-clean btn-sm mt-3">Sign Out</button>
         </nav>
       </div>
     </div>

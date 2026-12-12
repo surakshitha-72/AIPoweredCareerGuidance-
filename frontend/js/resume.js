@@ -1,18 +1,11 @@
 import { requireAuth } from './auth.js';
+import { bindNotificationCenter } from './career-os.js';
 import {
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  query,
-  where,
-  limit,
-  serverTimestamp,
-  OperationType,
-  handleFirestoreError,
+  listRecordsSafe,
+  getRecordSafe,
+  saveRecordSafe,
+  updateRecordSafe,
+  deleteRecordSafe,
   checkPythonBackendHealth,
   authorizedApiFetch,
   generateId,
@@ -101,7 +94,7 @@ function buildPreviewAnalysisFromVerifiedText(rawText, resumeId, userId, analysi
 
   const knownSkills = {
     languages: ['Python', 'Java', 'JavaScript', 'TypeScript', 'C++', 'Go', 'SQL', 'R'],
-    frameworks: ['FastAPI', 'React', 'Bootstrap', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'Pandas', 'NumPy', 'Django', 'Flask'],
+    frameworks: ['FastAPI', 'Express', 'React', 'Bootstrap', 'PyTorch', 'TensorFlow', 'Scikit-learn', 'Pandas', 'NumPy', 'Django', 'Flask'],
     databases: ['PostgreSQL', 'Firestore', 'MongoDB', 'MySQL', 'Redis', 'FAISS'],
     aiMl: ['Machine Learning', 'Deep Learning', 'NLP', 'Sentence-Transformers', 'SHAP', 'Computer Vision', 'LLM'],
     cloud: ['Google Cloud', 'Cloud Run', 'Docker', 'Kubernetes', 'AWS', 'Terraform', 'GitHub Actions'],
@@ -204,8 +197,8 @@ function buildPreviewAnalysisFromVerifiedText(rawText, resumeId, userId, analysi
       explanation: 'No formal internship, training, or freelance experience was detected in the verified resume.',
       whyItMatters: 'Hiring managers rely on internships and production deployments to gauge readiness for collaborative engineering workflows.',
       recommendedSkills: ['Git Collaboration', 'CI/CD', 'Unit Testing (pytest)'],
-      projectIdeas: ['Contribute a documented PR to an open-source Python/FastAPI repository with test coverage'],
-      learningResources: ['Open Source Guides (opensource.guide)', 'FastAPI Testing Documentation']
+      projectIdeas: ['Contribute a documented PR to an open-source repository with automated test coverage'],
+      learningResources: ['Open Source Guides (opensource.guide)', 'Node.js & Express Testing Docs']
     });
   }
   if (!certLines.length) {
@@ -235,7 +228,7 @@ function buildPreviewAnalysisFromVerifiedText(rawText, resumeId, userId, analysi
       whyItMatters: 'Quantified outcomes (latency reduction, accuracy gain, user scale) separate strong portfolios from generic coursework.',
       recommendedSkills: ['System Architecture', 'Benchmarking', 'Technical Writing'],
       projectIdeas: ['Build an end-to-end API + dashboard project with benchmarked response latency'],
-      learningResources: ['System Design Primer', 'Real Python Project Tutorials']
+      learningResources: ['System Design Primer', 'Full-Stack Architecture Guides']
     });
   }
 
@@ -315,7 +308,7 @@ function computeWeightedScore(parameterScores, weights) {
 }
 
 // ======================= UPLOAD PAGE CONTROLLER =======================
-async function initUploadPage({ user, db }) {
+async function initUploadPage({ user, db, health: initialHealth }) {
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('resume-file-input');
   const chooseBtn = document.getElementById('choose-file-btn');
@@ -333,19 +326,19 @@ async function initUploadPage({ user, db }) {
   let selectedFile = null;
   let currentFileMeta = { fileName: '', fileType: 'pdf', fileSizeBytes: 1024, extractionMethod: 'browser-verified' };
   let activeResumeId = null;
-
-  const health = await checkPythonBackendHealth();
-  const badge = document.getElementById('upload-backend-badge');
-  if (badge) badge.textContent = health.available ? 'Python FastAPI + Gemini Connected' : 'Static Preview Mode (Client Verification)';
+  let isExtracting = false;
+  let health = initialHealth || { available: false, data: null };
 
   function refreshButtons() {
     const consented = consentCheck.checked;
-    const hasText = editor.value.trim().length > 20;
-    extractBtn.disabled = !selectedFile || !consented;
-    saveOnlyBtn.disabled = !hasText || !consented;
-    runAnalysisBtn.disabled = !hasText || !consented;
+    const trimmedLen = editor.value.trim().length;
+    const hasAnyText = trimmedLen > 0;
+    const hasAnalysisText = trimmedLen > 20;
+    extractBtn.disabled = isExtracting || !selectedFile || !consented;
+    saveOnlyBtn.disabled = isExtracting || !hasAnyText || !consented;
+    runAnalysisBtn.disabled = isExtracting || !hasAnalysisText || !consented;
 
-    if (hasText) {
+    if (hasAnyText) {
       const missing = detectMissingSections(editor.value);
       if (missing.length) {
         missingAlert.classList.remove('d-none');
@@ -353,6 +346,8 @@ async function initUploadPage({ user, db }) {
       } else {
         missingAlert.classList.add('d-none');
       }
+    } else {
+      missingAlert.classList.add('d-none');
     }
   }
 
@@ -363,11 +358,16 @@ async function initUploadPage({ user, db }) {
       showToast('Invalid file type. Please select a PDF or DOCX resume.', 'error');
       return;
     }
+    if (file.size === 0) {
+      showToast('Selected file is empty (0 bytes). Please choose a valid PDF or DOCX resume.', 'error');
+      return;
+    }
     if (file.size > 10 * 1024 * 1024) {
       showToast('File exceeds 10 MB limit.', 'error');
       return;
     }
     selectedFile = file;
+    activeResumeId = null;
     document.getElementById('selected-file-info').classList.remove('d-none');
     document.getElementById('selected-file-name').textContent = file.name;
     document.getElementById('selected-file-size').textContent = `${(file.size / 1024).toFixed(1)} KB`;
@@ -377,11 +377,33 @@ async function initUploadPage({ user, db }) {
       fileSizeBytes: Math.max(1, file.size),
       extractionMethod: ext === 'pdf' ? 'pymupdf' : 'python-docx'
     };
+    methodLabel.textContent = `Ready to extract ${file.name}`;
+    progressText.textContent = consentCheck.checked
+      ? 'Click "Extract & Inspect Text" to extract your resume.'
+      : 'Check the consent box above, then click "Extract & Inspect Text".';
     refreshButtons();
   }
 
-  chooseBtn.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (e) => handleSelectedFile(e.target.files[0]));
+  chooseBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    fileInput.click();
+  });
+  dropzone.addEventListener('click', (e) => {
+    if (e.target !== chooseBtn && e.target !== fileInput) {
+      fileInput.click();
+    }
+  });
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener('change', (e) => {
+    const chosen = e.target.files?.[0];
+    if (chosen) handleSelectedFile(chosen);
+    e.target.value = '';
+  });
   dropzone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropzone.classList.add('dragover');
@@ -390,7 +412,7 @@ async function initUploadPage({ user, db }) {
   dropzone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropzone.classList.remove('dragover');
-    handleSelectedFile(e.dataTransfer.files[0]);
+    handleSelectedFile(e.dataTransfer?.files?.[0]);
   });
 
   consentCheck.addEventListener('change', refreshButtons);
@@ -420,47 +442,126 @@ async function initUploadPage({ user, db }) {
   });
 
   extractBtn.addEventListener('click', async () => {
-    if (!selectedFile) return;
+    if (!selectedFile) {
+      showToast('Please select a PDF or DOCX resume file first.', 'error');
+      return;
+    }
+    if (!consentCheck.checked) {
+      showToast('Please check the consent box before extracting your resume.', 'error');
+      return;
+    }
+
+    isExtracting = true;
     extractBtn.disabled = true;
-    progressText.textContent = 'Extracting resume text...';
+    extractBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Extracting your resume...';
+    editor.setAttribute('aria-busy', 'true');
+    methodLabel.textContent = ocrToggle?.checked ? 'Extracting (PDF + OCR)...' : 'Extracting your resume...';
+    progressText.textContent = 'Extracting your resume...';
 
     try {
-      if (health.available) {
+      if (!health.available) {
+        health = await checkPythonBackendHealth();
+      }
+
+      if (health.available || currentFileMeta.fileType === 'pdf') {
         const form = new FormData();
-        form.append('file', selectedFile);
-        form.append('ocr_enabled', String(ocrToggle.checked));
-        form.append('consent_given', String(consentCheck.checked));
+        form.append('file', selectedFile, selectedFile.name);
+        form.append('ocr_enabled', String(Boolean(ocrToggle?.checked)));
+        form.append('consent_given', String(Boolean(consentCheck.checked)));
+
         const res = await authorizedApiFetch('/api/resumes/upload', { method: 'POST', body: form });
-        editor.value = res.raw_text || '';
-        currentFileMeta.extractionMethod = res.extraction_method || currentFileMeta.extractionMethod;
-        methodLabel.textContent = `Extracted via ${currentFileMeta.extractionMethod}`;
-        progressText.textContent = 'Extraction complete. Review and verify text before running AI analysis.';
-        showToast('Resume text extracted by Python backend.', 'success');
+        if (res?.warning) {
+          showToast(res.warning, 'info');
+        }
+        const extractedText = typeof res?.raw_text === 'string'
+          ? res.raw_text
+          : (typeof res?.extracted_text === 'string' ? res.extracted_text : '');
+
+        if (!extractedText.trim()) {
+          editor.value = '';
+          methodLabel.textContent = 'No selectable text found';
+          const noTextMsg = ocrToggle?.checked
+            ? 'No readable text could be extracted from this PDF, even with OCR.'
+            : 'No selectable text was detected (this may be a scanned PDF). Enable "Gemini OCR fallback for scanned image PDFs" and try again.';
+          progressText.textContent = noTextMsg;
+          showToast(noTextMsg, 'error');
+          return;
+        }
+
+        editor.value = extractedText;
+        const rawMethod = res.extraction_method || currentFileMeta.extractionMethod;
+        currentFileMeta.extractionMethod = ['pymupdf', 'python-docx', 'ocr', 'browser-verified'].includes(rawMethod)
+          ? rawMethod
+          : (rawMethod === 'pdf-parse' ? 'pymupdf' : rawMethod === 'mammoth-docx' ? 'python-docx' : 'browser-verified');
+
+        const friendlyMethod = rawMethod === 'ocr'
+          ? 'Gemini Multimodal OCR'
+          : (rawMethod === 'pdf-parse' ? 'Local PDF Parser (pdf-parse)' : (rawMethod === 'mammoth-docx' ? 'Local DOCX Parser (mammoth)' : rawMethod));
+        methodLabel.textContent = `Extracted via ${friendlyMethod}`;
+        progressText.textContent = `Extraction complete (${extractedText.trim().length.toLocaleString()} characters). Review and verify text before running analysis.`;
+        showToast('Resume text extracted and ready for inspection.', 'success');
+        editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        editor.focus();
       } else if (currentFileMeta.fileType === 'docx') {
         const text = await extractDocxTextInBrowser(selectedFile);
         if (text.trim()) {
           editor.value = text;
           currentFileMeta.extractionMethod = 'browser-verified';
           methodLabel.textContent = 'Client DOCX XML extraction';
-          progressText.textContent = 'DOCX text extracted. Please review for accuracy.';
-          showToast('DOCX text extracted in browser.', 'success');
+          progressText.textContent = `DOCX text extracted (${text.trim().length.toLocaleString()} characters). Please review for accuracy.`;
+          showToast('DOCX text extracted locally in browser.', 'success');
+          editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } else {
-          showToast('Could not parse DOCX cleanly in browser; paste text or connect Python backend.', 'error');
+          methodLabel.textContent = 'DOCX extraction failed';
+          progressText.textContent = 'Could not extract text from this DOCX file.';
+          showToast('Could not parse DOCX cleanly; verify file is not empty or corrupted.', 'error');
         }
-      } else {
-        methodLabel.textContent = 'PDF requires Python PyMuPDF backend';
-        progressText.textContent = 'Connect Python FastAPI backend for PyMuPDF/OCR PDF extraction, or paste/verify PDF text manually here.';
-        showToast('PDF parsing runs on the Python FastAPI PyMuPDF backend. Paste text or use a Sample Resume in static preview.', 'info');
       }
     } catch (err) {
-      showToast(err.message || 'Extraction failed', 'error');
-      progressText.textContent = err.message || 'Extraction failed';
+      if (currentFileMeta.fileType === 'docx') {
+        try {
+          const browserText = await extractDocxTextInBrowser(selectedFile);
+          if (browserText.trim()) {
+            editor.value = browserText;
+            currentFileMeta.extractionMethod = 'browser-verified';
+            methodLabel.textContent = 'Client DOCX XML fallback';
+            progressText.textContent = `Extracted locally (${browserText.trim().length.toLocaleString()} characters).`;
+            showToast('Server unavailable — extracted DOCX locally in browser.', 'info');
+            return;
+          }
+        } catch {
+          // continue to show original error below
+        }
+      }
+      const errMsg = err?.message || 'Extraction failed.';
+      methodLabel.textContent = 'Extraction error';
+      progressText.textContent = errMsg;
+      showToast(errMsg, 'error');
     } finally {
+      isExtracting = false;
+      extractBtn.textContent = 'Extract & Inspect Text';
+      editor.removeAttribute('aria-busy');
       refreshButtons();
     }
   });
 
-  async function saveResumeToFirestore(status = 'verified') {
+  if (!health.available) {
+    health = await checkPythonBackendHealth();
+  }
+  const badge = document.getElementById('upload-backend-badge');
+  if (badge) {
+    if (health.available && health.data?.development_mode) {
+      badge.textContent = 'Development Mode (Local Parser + Mock Data Ready)';
+    } else if (health.available) {
+      badge.textContent = health.data?.gemini_configured
+        ? 'Node.js API + Gemini Ready'
+        : 'Node.js API Connected (Local Analysis Fallback)';
+    } else {
+      badge.textContent = 'Local Browser Mode';
+    }
+  }
+
+  async function saveResumeRecord(status = 'verified') {
     const rawText = editor.value.trim().slice(0, 45000);
     if (!rawText) throw new Error('Extracted resume text cannot be empty.');
     const resumeId = activeResumeId || generateId('res');
@@ -471,40 +572,41 @@ async function initUploadPage({ user, db }) {
       fileName: currentFileMeta.fileName || 'verified_resume.pdf',
       fileType: currentFileMeta.fileType === 'docx' ? 'docx' : 'pdf',
       fileSizeBytes: Math.min(10485760, Math.max(100, currentFileMeta.fileSizeBytes || rawText.length)),
-      extractionMethod: currentFileMeta.extractionMethod || 'browser-verified',
+      extractionMethod: ['pymupdf', 'python-docx', 'ocr', 'browser-verified'].includes(currentFileMeta.extractionMethod)
+        ? currentFileMeta.extractionMethod
+        : 'browser-verified',
       rawText,
       missingSections,
       consentGiven: true,
-      status,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
+      status
     };
 
-    try {
-      if (activeResumeId) {
-        await updateDoc(doc(db, 'resumes', resumeId), {
-          rawText,
-          missingSections,
-          status,
-          updatedAt: serverTimestamp()
-        });
-      } else {
-        await setDoc(doc(db, 'resumes', resumeId), payload);
-        activeResumeId = resumeId;
-      }
-      return resumeId;
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `resumes/${resumeId}`);
+    let result;
+    if (activeResumeId) {
+      result = await updateRecordSafe(db, 'resumes', resumeId, {
+        rawText,
+        missingSections,
+        status
+      });
+    } else {
+      result = await saveRecordSafe(db, 'resumes', resumeId, payload, true);
+      activeResumeId = resumeId;
     }
+    return { resumeId, storage: result.storage };
   }
 
   saveOnlyBtn.addEventListener('click', async () => {
     try {
-      await saveResumeToFirestore('verified');
-      showToast('Verified resume saved to Firestore.', 'success');
+      const { storage } = await saveResumeRecord('verified');
+      showToast(
+        storage === 'firestore'
+          ? 'Verified resume saved to Firestore.'
+          : 'Verified resume saved locally.',
+        'success'
+      );
       await loadStoredResumes();
     } catch (e) {
-      showToast(e.message, 'error');
+      showToast(e.message || 'Unable to save resume.', 'error');
     }
   });
 
@@ -513,63 +615,64 @@ async function initUploadPage({ user, db }) {
     progressText.textContent = 'Running structured resume evaluation...';
 
     try {
-      const resumeId = await saveResumeToFirestore('analyzed');
+      const { resumeId } = await saveResumeRecord('analyzed');
       const analysisId = generateId('ana');
       let analysisData;
       let careerMatches;
 
       if (health.available) {
-        const apiResp = await authorizedApiFetch('/api/analysis/run', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            resume_id: resumeId,
-            raw_text: editor.value.trim()
-          })
-        });
-        analysisData = {
-          analysisId,
-          userId: user.uid,
-          resumeId,
-          overallScore: apiResp.overall_score,
-          parameterScores: apiResp.parameter_scores,
-          candidateProfile: apiResp.candidate_profile || {},
-          academicProfile: apiResp.academic_profile || {},
-          technicalSkills: apiResp.technical_skills || {},
-          projects: apiResp.projects || [],
-          participation: apiResp.participation || [],
-          achievements: apiResp.achievements || [],
-          certifications: apiResp.certifications || [],
-          experience: apiResp.experience || [],
-          strengths: apiResp.strengths || [],
-          weaknesses: apiResp.weaknesses || [],
-          missingSkills: apiResp.missing_skills || [],
-          improvementSuggestions: apiResp.improvement_suggestions || []
-        };
-        careerMatches = apiResp.recommended_career_paths || [];
+        try {
+          const apiResp = await authorizedApiFetch('/api/analysis/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              resume_id: resumeId,
+              raw_text: editor.value.trim()
+            })
+          });
+          analysisData = {
+            analysisId,
+            userId: user.uid,
+            resumeId,
+            overallScore: apiResp.overall_score,
+            parameterScores: apiResp.parameter_scores,
+            candidateProfile: apiResp.candidate_profile || {},
+            academicProfile: apiResp.academic_profile || {},
+            technicalSkills: apiResp.technical_skills || {},
+            projects: apiResp.projects || [],
+            participation: apiResp.participation || [],
+            achievements: apiResp.achievements || [],
+            certifications: apiResp.certifications || [],
+            experience: apiResp.experience || [],
+            strengths: apiResp.strengths || [],
+            weaknesses: apiResp.weaknesses || [],
+            missingSkills: apiResp.missing_skills || [],
+            improvementSuggestions: apiResp.improvement_suggestions || []
+          };
+          careerMatches = apiResp.recommended_career_paths || [];
+        } catch (apiErr) {
+          console.warn('Backend analysis fallback to local analyzer:', apiErr?.message || apiErr);
+          const built = buildPreviewAnalysisFromVerifiedText(editor.value.trim(), resumeId, user.uid, analysisId);
+          analysisData = built.analysis;
+          careerMatches = built.careerMatches;
+        }
       } else {
         const built = buildPreviewAnalysisFromVerifiedText(editor.value.trim(), resumeId, user.uid, analysisId);
         analysisData = built.analysis;
         careerMatches = built.careerMatches;
       }
 
-      await setDoc(doc(db, 'resume_analyses', analysisId), {
-        ...analysisData,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+      await saveRecordSafe(db, 'resume_analyses', analysisId, analysisData, true);
 
       const recId = generateId('rec');
       const targetCareer = careerMatches[0]?.title || 'Software Engineer';
-      await setDoc(doc(db, 'career_recommendations', recId), {
+      await saveRecordSafe(db, 'career_recommendations', recId, {
         recommendationId: recId,
         userId: user.uid,
         analysisId,
         targetCareer,
-        recommendations: careerMatches,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+        recommendations: careerMatches
+      }, true);
 
       showToast('Analysis completed and saved! Redirecting to detailed report...', 'success');
       setTimeout(() => {
@@ -585,57 +688,52 @@ async function initUploadPage({ user, db }) {
 
   async function loadStoredResumes() {
     const tbody = document.getElementById('stored-resumes-body');
-    try {
-      const snap = await getDocs(query(collection(db, 'resumes'), where('userId', '==', user.uid), limit(20)));
-      const docs = snap.docs.map((d) => d.data());
-      if (!docs.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="small text-secondary">No resumes saved yet.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = docs.map((r) => `
-        <tr>
-          <td class="small fw-medium">${escapeHtml(r.fileName)}</td>
-          <td class="small text-uppercase font-mono">${escapeHtml(r.fileType)}</td>
-          <td class="small text-secondary">${escapeHtml(r.extractionMethod)}</td>
-          <td class="small text-capitalize">${escapeHtml(r.status)}</td>
-          <td class="text-end">
-            <button type="button" data-load-resume="${escapeHtml(r.resumeId)}" class="btn btn-outline-clean btn-sm py-1 px-2">Load</button>
-            <button type="button" data-del-resume="${escapeHtml(r.resumeId)}" class="btn btn-outline-danger btn-sm py-1 px-2">Delete</button>
-          </td>
-        </tr>
-      `).join('');
-
-      tbody.querySelectorAll('[data-load-resume]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-load-resume');
-          const found = docs.find((x) => x.resumeId === id);
-          if (found) {
-            activeResumeId = found.resumeId;
-            editor.value = found.rawText;
-            currentFileMeta = {
-              fileName: found.fileName,
-              fileType: found.fileType,
-              fileSizeBytes: found.fileSizeBytes,
-              extractionMethod: found.extractionMethod
-            };
-            consentCheck.checked = true;
-            methodLabel.textContent = `Loaded ${found.fileName}`;
-            refreshButtons();
-          }
-        });
-      });
-
-      tbody.querySelectorAll('[data-del-resume]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.getAttribute('data-del-resume');
-          await deleteDoc(doc(db, 'resumes', id));
-          showToast('Resume removed.', 'info');
-          loadStoredResumes();
-        });
-      });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, 'resumes');
+    const docs = await listRecordsSafe(db, 'resumes', user.uid, 20);
+    if (!docs.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="small text-secondary">No resumes saved yet.</td></tr>';
+      return;
     }
+    tbody.innerHTML = docs.map((r) => `
+      <tr>
+        <td class="small fw-medium">${escapeHtml(r.fileName)}</td>
+        <td class="small text-uppercase font-mono">${escapeHtml(r.fileType)}</td>
+        <td class="small text-secondary">${escapeHtml(r.extractionMethod)}</td>
+        <td class="small text-capitalize">${escapeHtml(r.status)}</td>
+        <td class="text-end">
+          <button type="button" data-load-resume="${escapeHtml(r.resumeId)}" class="btn btn-outline-clean btn-sm py-1 px-2">Load</button>
+          <button type="button" data-del-resume="${escapeHtml(r.resumeId)}" class="btn btn-outline-danger btn-sm py-1 px-2">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-load-resume]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-load-resume');
+        const found = docs.find((x) => x.resumeId === id);
+        if (found) {
+          activeResumeId = found.resumeId;
+          editor.value = found.rawText;
+          currentFileMeta = {
+            fileName: found.fileName,
+            fileType: found.fileType,
+            fileSizeBytes: found.fileSizeBytes,
+            extractionMethod: found.extractionMethod
+          };
+          consentCheck.checked = true;
+          methodLabel.textContent = `Loaded ${found.fileName}`;
+          refreshButtons();
+        }
+      });
+    });
+
+    tbody.querySelectorAll('[data-del-resume]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-del-resume');
+        await deleteRecordSafe(db, 'resumes', id);
+        showToast('Resume removed.', 'info');
+        loadStoredResumes();
+      });
+    });
   }
 
   await loadStoredResumes();
@@ -647,19 +745,14 @@ async function initAnalysisPage({ user, db }) {
   const requestedId = params.get('id');
   let analysisDoc = null;
 
-  try {
-    if (requestedId) {
-      const snap = await getDoc(doc(db, 'resume_analyses', requestedId));
-      if (snap.exists() && snap.data().userId === user.uid) {
-        analysisDoc = snap.data();
-      }
-    } else {
-      const snap = await getDocs(query(collection(db, 'resume_analyses'), where('userId', '==', user.uid), limit(10)));
-      const list = snap.docs.map((d) => d.data()).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-      analysisDoc = list[0] || null;
+  if (requestedId) {
+    const found = await getRecordSafe(db, 'resume_analyses', requestedId);
+    if (found && (!found.userId || found.userId === user.uid)) {
+      analysisDoc = found;
     }
-  } catch (err) {
-    handleFirestoreError(err, OperationType.GET, 'resume_analyses');
+  } else {
+    const list = await listRecordsSafe(db, 'resume_analyses', user.uid, 10);
+    analysisDoc = list[0] || null;
   }
 
   if (!analysisDoc) {
@@ -708,15 +801,14 @@ async function initAnalysisPage({ user, db }) {
     renderScore();
   });
 
-  // Render Parameter Cards
   const paramBox = document.getElementById('parameter-cards');
   paramBox.innerHTML = Object.entries(PARAM_LABELS).map(([key, label]) => {
     const info = analysisDoc.parameterScores?.[key] || { available: false, score: null, confidence: 0, evidence: 'Unavailable' };
     return `
       <div class="col-md-6 col-xl-4">
-        <div class="border rounded p-3 h-100 bg-light bg-opacity-50">
+        <div class="bento-subpanel h-100">
           <div class="d-flex justify-content-between align-items-start mb-2">
-            <div class="fw-semibold small">${label}</div>
+            <div class="fw-semibold small text-bright">${label}</div>
             <div class="font-mono fw-bold tabular-nums ${info.available ? 'text-primary' : 'text-secondary'}">
               ${info.available ? `${Math.round(info.score)} / 100` : 'Unavailable'}
             </div>
@@ -732,12 +824,11 @@ async function initAnalysisPage({ user, db }) {
     `;
   }).join('');
 
-  // Render Strengths & Weaknesses
   const strengthsBox = document.getElementById('strengths-list');
   const strengths = analysisDoc.strengths || [];
   strengthsBox.innerHTML = strengths.length
     ? strengths.map((s) => `
-        <div class="border rounded p-3">
+        <div class="bento-subpanel">
           <div class="fw-semibold text-success small mb-1">${escapeHtml(s.title || s)}</div>
           ${s.evidence ? `<div class="small text-secondary">${escapeHtml(s.evidence)}</div>` : ''}
         </div>
@@ -748,18 +839,17 @@ async function initAnalysisPage({ user, db }) {
   const weaknesses = analysisDoc.weaknesses || [];
   weaknessesBox.innerHTML = weaknesses.length
     ? weaknesses.map((w) => `
-        <div class="border rounded p-3">
-          <div class="fw-semibold text-dark small mb-1">${escapeHtml(w.title || w)}</div>
+        <div class="bento-subpanel">
+          <div class="fw-semibold text-bright small mb-1">${escapeHtml(w.title || w)}</div>
           <p class="small text-secondary mb-2">${escapeHtml(w.explanation || '')}</p>
-          ${w.whyItMatters ? `<div class="small mb-2"><strong>Why it matters:</strong> ${escapeHtml(w.whyItMatters)}</div>` : ''}
-          ${(w.recommendedSkills || []).length ? `<div class="small mb-1"><strong>Skills to learn:</strong> ${w.recommendedSkills.map((x) => escapeHtml(x)).join(' · ')}</div>` : ''}
-          ${(w.projectIdeas || []).length ? `<div class="small mb-1"><strong>Project idea:</strong> ${escapeHtml(w.projectIdeas[0])}</div>` : ''}
+          ${w.whyItMatters ? `<div class="small mb-2 text-secondary"><strong class="text-bright">Why it matters:</strong> ${escapeHtml(w.whyItMatters)}</div>` : ''}
+          ${(w.recommendedSkills || []).length ? `<div class="small mb-1 text-secondary"><strong class="text-bright">Skills to learn:</strong> ${w.recommendedSkills.map((x) => escapeHtml(x)).join(' · ')}</div>` : ''}
+          ${(w.projectIdeas || []).length ? `<div class="small mb-1 text-secondary"><strong class="text-bright">Project idea:</strong> ${escapeHtml(w.projectIdeas[0])}</div>` : ''}
           ${(w.learningResources || []).length ? `<div class="small text-primary"><strong>Resources:</strong> ${w.learningResources.map((x) => escapeHtml(x)).join(' · ')}</div>` : ''}
         </div>
       `).join('')
     : '<div class="small text-secondary">No weaknesses flagged.</div>';
 
-  // Populate Editable Fields
   const tech = analysisDoc.technicalSkills || {};
   const flatSkills = [
     ...(tech.languages || []),
@@ -810,28 +900,23 @@ async function initAnalysisPage({ user, db }) {
 
     const rescored = computeWeightedScore(updatedParamScores, weights).score;
 
-    try {
-      await updateDoc(doc(db, 'resume_analyses', analysisDoc.analysisId), {
-        overallScore: rescored,
-        parameterScores: updatedParamScores,
-        academicProfile: {
-          ...analysisDoc.academicProfile,
-          cgpaOrPercentage: cgpa,
-          qualification: degree
-        },
-        technicalSkills: {
-          ...analysisDoc.technicalSkills,
-          languages: skills
-        },
-        certifications: certs,
-        achievements: achs,
-        updatedAt: serverTimestamp()
-      });
-      showToast('Profile corrections saved and score recalculated.', 'success');
-      setTimeout(() => window.location.reload(), 500);
-    } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, `resume_analyses/${analysisDoc.analysisId}`);
-    }
+    await updateRecordSafe(db, 'resume_analyses', analysisDoc.analysisId, {
+      overallScore: rescored,
+      parameterScores: updatedParamScores,
+      academicProfile: {
+        ...analysisDoc.academicProfile,
+        cgpaOrPercentage: cgpa,
+        qualification: degree
+      },
+      technicalSkills: {
+        ...analysisDoc.technicalSkills,
+        languages: skills
+      },
+      certifications: certs,
+      achievements: achs
+    });
+    showToast('Profile corrections saved and score recalculated.', 'success');
+    setTimeout(() => window.location.reload(), 500);
   });
 
   renderWeightSliders();
@@ -839,6 +924,7 @@ async function initAnalysisPage({ user, db }) {
 }
 
 requireAuth(async (ctx) => {
+  bindNotificationCenter(ctx.user.uid);
   if (document.getElementById('dropzone')) {
     await initUploadPage(ctx);
   } else if (document.getElementById('analysis-workspace')) {

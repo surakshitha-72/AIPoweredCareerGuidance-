@@ -47,6 +47,7 @@ export default defineConfig(() => {
             ) {
               const ext = path.extname(candidate).toLowerCase();
               res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
+              res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
               res.end(fs.readFileSync(candidate));
               return;
             }

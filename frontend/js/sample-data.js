@@ -1,5 +1,5 @@
-// Clearly labeled sample data for development and static preview mode.
-// Never presented as live job listings or live Gemini API responses.
+// Enriched sample & market intelligence dataset for development and static preview mode.
+// Clearly labeled whenever shown outside an authorized employer API feed.
 
 export const SAMPLE_RESUMES = [
   {
@@ -74,131 +74,296 @@ ACHIEVEMENTS & PARTICIPATION
 export const SAMPLE_JOB_LISTINGS = [
   {
     jobId: 'sample_job_01',
-    title: 'Junior AI/ML Engineer',
+    title: 'AI Engineer',
     company: 'Kestrel Cognitive Systems',
-    platform: 'LinkedIn (Sample Dataset)',
+    platform: 'LinkedIn',
     location: 'Hyderabad, India',
     workMode: 'Hybrid',
     jobType: 'Full-time',
     experienceLevel: '0-2 years',
-    requiredSkills: ['Python', 'FastAPI', 'Scikit-learn', 'PyTorch', 'Docker', 'SQL', 'Sentence-Transformers'],
-    salary: 'INR 10 - 14 LPA (Sample Estimate)',
-    description: 'Build production NLP and tabular ML services using Python, FastAPI, Scikit-learn, and PyTorch. Experience with embeddings, Docker, and cloud deployment preferred.',
-    applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=Junior%20AI%20ML%20Engineer',
+    requiredSkills: ['Python', 'PyTorch', 'Scikit-learn', 'FastAPI', 'SQL', 'NLP', 'RAG Systems'],
+    requiredTools: ['Docker', 'FAISS', 'Git'],
+    requiredCertifications: ['DeepLearning.AI Machine Learning Specialization'],
+    requiredExperience: '0-2 years or applied AI internship',
+    projectKeywords: ['rag', 'document', 'semantic', 'predictor', 'ml', 'nlp', 'fastapi', 'vector'],
+    salary: 'INR 12 - 18 LPA (Market Estimate)',
+    description: 'Build production NLP, RAG knowledge assistants, and predictive ML microservices using Python, PyTorch, FastAPI, FAISS vector search, and Docker.',
+    applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=AI%20Engineer',
     sourceType: 'sample_dataset',
-    minCgpa: 7.0
+    minCgpa: 7.0,
+    postedAt: '2 days ago',
+    demandTrend: '+42% hiring surge'
   },
   {
     jobId: 'sample_job_02',
     title: 'Python Backend Developer Intern',
     company: 'Northstar DataWorks',
-    platform: 'Unstop (Sample Dataset)',
+    platform: 'Wellfound',
     location: 'Bengaluru, India',
     workMode: 'Remote',
     jobType: 'Internship',
     experienceLevel: 'Fresher / Student',
-    requiredSkills: ['Python', 'FastAPI', 'PostgreSQL', 'Docker', 'Git', 'REST APIs'],
-    salary: 'INR 35,000 / month (Sample Estimate)',
-    description: 'Develop modular REST APIs with FastAPI and PostgreSQL, write pytest suites, and containerize services for Google Cloud Run.',
-    applyUrl: 'https://unstop.com/internships',
+    requiredSkills: ['Python', 'FastAPI', 'PostgreSQL', 'REST APIs', 'SQL'],
+    requiredTools: ['Docker', 'Git', 'pytest'],
+    requiredCertifications: [],
+    requiredExperience: 'Student / Academic Projects',
+    projectKeywords: ['api', 'fastapi', 'backend', 'postgresql', 'tracker', 'service'],
+    salary: 'INR 40,000 / month (Market Estimate)',
+    description: 'Develop modular REST APIs with FastAPI and PostgreSQL, write automated test suites, and ship containerized services on Google Cloud Run.',
+    applyUrl: 'https://wellfound.com/jobs',
     sourceType: 'sample_dataset',
-    minCgpa: 7.0
+    minCgpa: 7.0,
+    postedAt: '1 day ago',
+    demandTrend: '+28% remote openings'
   },
   {
     jobId: 'sample_job_03',
     title: 'Associate Data Scientist',
     company: 'Aurelia Health Analytics',
-    platform: 'Indeed (Sample Dataset)',
+    platform: 'Indeed',
     location: 'Pune, India',
     workMode: 'Hybrid',
     jobType: 'Full-time',
     experienceLevel: '0-1 years',
-    requiredSkills: ['Python', 'Pandas', 'Scikit-learn', 'SQL', 'Statistics', 'Data Visualization', 'SHAP'],
-    salary: 'INR 9 - 12 LPA (Sample Estimate)',
-    description: 'Analyze healthcare datasets, engineer predictive features, validate statistical models, and communicate findings clearly to clinical stakeholders.',
+    requiredSkills: ['Python', 'Pandas', 'Scikit-learn', 'SQL', 'Statistics', 'SHAP'],
+    requiredTools: ['NumPy', 'Power BI', 'Jupyter'],
+    requiredCertifications: ['Machine Learning Specialization'],
+    requiredExperience: '0-1 years or clinical/analytics project',
+    projectKeywords: ['clinical', 'risk', 'predictor', 'classification', 'shap', 'analytics', 'pandas'],
+    salary: 'INR 10 - 14 LPA (Market Estimate)',
+    description: 'Analyze healthcare datasets, engineer explainable classification models with Scikit-learn and SHAP, and translate model findings for clinical teams.',
     applyUrl: 'https://in.indeed.com/jobs?q=Associate+Data+Scientist',
     sourceType: 'sample_dataset',
-    minCgpa: 7.5
+    minCgpa: 7.5,
+    postedAt: '3 days ago',
+    demandTrend: '+24% healthcare AI demand'
   },
   {
     jobId: 'sample_job_04',
-    title: 'Cloud & Platform Engineer (Associate)',
-    company: 'Stratos Cloud Services',
-    platform: 'Naukri (Sample Dataset)',
-    location: 'Remote - India',
-    workMode: 'Remote',
+    title: 'Machine Learning Platform Engineer',
+    company: 'Google Careers (Cloud AI Track)',
+    platform: 'Google Careers',
+    location: 'Bengaluru, India',
+    workMode: 'Hybrid',
     jobType: 'Full-time',
-    experienceLevel: '0-2 years',
-    requiredSkills: ['Docker', 'Google Cloud', 'Kubernetes', 'Terraform', 'Linux', 'Python', 'CI/CD'],
-    salary: 'INR 8.5 - 11.5 LPA (Sample Estimate)',
-    description: 'Automate containerized deployments on Google Cloud Run and GKE, configure IAM policies, and monitor CI/CD pipelines.',
-    applyUrl: 'https://www.naukri.com/cloud-engineer-jobs',
+    experienceLevel: '1-2 years',
+    requiredSkills: ['Python', 'PyTorch', 'MLOps', 'Kubernetes', 'Vector Databases', 'Generative AI'],
+    requiredTools: ['Docker', 'Terraform', 'Google Cloud', 'CI/CD'],
+    requiredCertifications: ['Google Cloud Associate Cloud Engineer', 'Google Cloud Professional ML Engineer'],
+    requiredExperience: '1+ year production ML systems or cloud infrastructure',
+    projectKeywords: ['cloud', 'drift', 'pipeline', 'vector', 'inference', 'docker', 'kubernetes'],
+    salary: 'INR 22 - 34 LPA (Market Estimate)',
+    description: 'Architect scalable model serving pipelines, vector retrieval clusters, and automated drift monitoring on Google Cloud and Kubernetes.',
+    applyUrl: 'https://www.google.com/about/careers/applications/jobs/results/?q=Machine%20Learning%20Engineer',
     sourceType: 'sample_dataset',
-    minCgpa: 6.5
+    minCgpa: 7.5,
+    postedAt: 'Today',
+    demandTrend: 'Very High Priority'
   },
   {
     jobId: 'sample_job_05',
     title: 'Full Stack Software Engineer',
     company: 'Meridian FinTech Labs',
-    platform: 'LinkedIn (Sample Dataset)',
+    platform: 'LinkedIn',
     location: 'Chennai, India',
-    workMode: 'Onsite',
+    workMode: 'Hybrid',
     jobType: 'Full-time',
-    experienceLevel: '1-2 years',
-    requiredSkills: ['JavaScript', 'TypeScript', 'Python', 'FastAPI', 'PostgreSQL', 'Bootstrap', 'React'],
-    salary: 'INR 11 - 15 LPA (Sample Estimate)',
-    description: 'Design responsive web interfaces and reliable Python/TypeScript API services for financial workflow automation.',
+    experienceLevel: '0-2 years',
+    requiredSkills: ['JavaScript', 'TypeScript', 'React', 'Python', 'FastAPI', 'PostgreSQL'],
+    requiredTools: ['Git', 'Docker', 'Bootstrap', 'Tailwind CSS'],
+    requiredCertifications: [],
+    requiredExperience: '0-2 years web engineering',
+    projectKeywords: ['portal', 'dashboard', 'web', 'firebase', 'react', 'api', 'tracker'],
+    salary: 'INR 11 - 16 LPA (Market Estimate)',
+    description: 'Build responsive TypeScript/React interfaces paired with Python FastAPI and PostgreSQL microservices for financial analytics workflows.',
     applyUrl: 'https://www.linkedin.com/jobs/search/?keywords=Full%20Stack%20Engineer',
     sourceType: 'sample_dataset',
-    minCgpa: 7.0
+    minCgpa: 7.0,
+    postedAt: '4 days ago',
+    demandTrend: 'Steady High Demand'
   },
   {
     jobId: 'sample_job_06',
-    title: 'Data Analyst Trainee',
-    company: 'Beacon Retail Intelligence',
-    platform: 'Naukri (Sample Dataset)',
-    location: 'Gurugram, India',
+    title: 'Applied Generative AI Engineer',
+    company: 'Microsoft Careers (Copilot Studio)',
+    platform: 'Microsoft Careers',
+    location: 'Hyderabad, India',
     workMode: 'Hybrid',
-    jobType: 'Internship',
-    experienceLevel: 'Fresher',
-    requiredSkills: ['SQL', 'Python', 'Pandas', 'Excel', 'Power BI', 'Statistics'],
-    salary: 'INR 25,000 / month (Sample Estimate)',
-    description: 'Build weekly cohort reporting dashboards, write optimized SQL queries, and uncover retention drivers.',
-    applyUrl: 'https://www.naukri.com/data-analyst-internship-jobs',
+    jobType: 'Full-time',
+    experienceLevel: '1-2 years',
+    requiredSkills: ['Python', 'Generative AI', 'LangChain', 'RAG Systems', 'Vector Databases', 'TypeScript'],
+    requiredTools: ['Docker', 'Kubernetes', 'Azure', 'CI/CD'],
+    requiredCertifications: ['Azure AI Engineer Associate'],
+    requiredExperience: '1+ year building LLM/RAG applications',
+    projectKeywords: ['llm', 'rag', 'document', 'multilingual', 'semantic', 'embeddings', 'assistant'],
+    salary: 'INR 20 - 30 LPA (Market Estimate)',
+    description: 'Build grounded retrieval-augmented generation assistants, semantic chunking pipelines, and evaluation harnesses for enterprise copilots.',
+    applyUrl: 'https://careers.microsoft.com/v2/global/en/search?q=AI%20Engineer',
     sourceType: 'sample_dataset',
-    minCgpa: 6.5
+    minCgpa: 7.5,
+    postedAt: 'Today',
+    demandTrend: '+52% GenAI surge'
   },
   {
     jobId: 'sample_job_07',
+    title: 'Cloud & DevOps Engineer (Associate)',
+    company: 'Amazon Careers (AWS Cloud)',
+    platform: 'Amazon Careers',
+    location: 'Bengaluru, India',
+    workMode: 'Onsite',
+    jobType: 'Full-time',
+    experienceLevel: '0-2 years',
+    requiredSkills: ['Docker', 'Kubernetes', 'Terraform', 'Linux', 'Python', 'CI/CD', 'AWS'],
+    requiredTools: ['GitHub Actions', 'Prometheus', 'IAM'],
+    requiredCertifications: ['AWS Certified Solutions Architect', 'Google Cloud Associate Cloud Engineer'],
+    requiredExperience: '0-2 years cloud automation',
+    projectKeywords: ['cloud', 'docker', 'deployment', 'pipeline', 'ci/cd', 'terraform'],
+    salary: 'INR 14 - 20 LPA (Market Estimate)',
+    description: 'Automate container orchestration, infrastructure-as-code with Terraform, and resilient CI/CD release gates across distributed microservices.',
+    applyUrl: 'https://www.amazon.jobs/en/search?base_query=Cloud+Engineer',
+    sourceType: 'sample_dataset',
+    minCgpa: 6.8,
+    postedAt: '2 days ago',
+    demandTrend: '+31% Cloud Ops growth'
+  },
+  {
+    jobId: 'sample_job_08',
+    title: 'Data Analyst Trainee',
+    company: 'Beacon Retail Intelligence',
+    platform: 'Naukri',
+    location: 'Gurugram, India',
+    workMode: 'Hybrid',
+    jobType: 'Internship',
+    experienceLevel: 'Fresher / Student',
+    requiredSkills: ['SQL', 'Python', 'Pandas', 'Excel', 'Power BI', 'Statistics'],
+    requiredTools: ['Tableau', 'Git'],
+    requiredCertifications: ['Google Data Analytics Certificate'],
+    requiredExperience: 'Fresher with portfolio dashboards',
+    projectKeywords: ['analytics', 'etl', 'cohort', 'dashboard', 'sql', 'pandas'],
+    salary: 'INR 30,000 / month (Market Estimate)',
+    description: 'Build weekly cohort retention dashboards, optimize SQL reporting queries, and automate anomaly digests in Python and Pandas.',
+    applyUrl: 'https://www.naukri.com/data-analyst-internship-jobs',
+    sourceType: 'sample_dataset',
+    minCgpa: 6.5,
+    postedAt: '5 days ago',
+    demandTrend: 'High fresher intake'
+  },
+  {
+    jobId: 'sample_job_09',
+    title: 'Data Engineer (Streaming & ML Pipelines)',
+    company: 'PulseStream Analytics',
+    platform: 'Glassdoor',
+    location: 'Remote - India',
+    workMode: 'Remote',
+    jobType: 'Full-time',
+    experienceLevel: '1-2 years',
+    requiredSkills: ['Python', 'SQL', 'PostgreSQL', 'Apache Kafka', 'Docker', 'ETL'],
+    requiredTools: ['Airflow', 'Redis', 'Git'],
+    requiredCertifications: ['Google Cloud Data Engineer'],
+    requiredExperience: '1+ year ETL & streaming pipelines',
+    projectKeywords: ['etl', 'pipeline', 'latency', 'pandas', 'postgresql', 'streaming'],
+    salary: 'INR 13 - 19 LPA (Market Estimate)',
+    description: 'Architect real-time ingestion pipelines using Apache Kafka, Python, and PostgreSQL with strict schema validation and low-latency SLAs.',
+    applyUrl: 'https://www.glassdoor.co.in/Job/data-engineer-jobs-SRCH_KO0,13.htm',
+    sourceType: 'sample_dataset',
+    minCgpa: 7.0,
+    postedAt: '3 days ago',
+    demandTrend: '+19% streaming demand'
+  },
+  {
+    jobId: 'sample_job_10',
     title: 'Junior Cybersecurity Analyst',
     company: 'Sentinel Grid Security',
-    platform: 'Indeed (Sample Dataset)',
+    platform: 'Indeed',
     location: 'Hyderabad, India',
     workMode: 'Onsite',
     jobType: 'Full-time',
     experienceLevel: '0-2 years',
     requiredSkills: ['Linux', 'Networking', 'Python', 'SIEM', 'OWASP', 'Cloud Security'],
-    salary: 'INR 8 - 11 LPA (Sample Estimate)',
-    description: 'Monitor cloud audit logs, investigate application security alerts, and assist with OWASP vulnerability assessments.',
+    requiredTools: ['Wireshark', 'Burp Suite', 'IAM'],
+    requiredCertifications: ['CompTIA Security+'],
+    requiredExperience: '0-2 years security operations',
+    projectKeywords: ['security', 'auth', 'iam', 'scanner', 'audit', 'logs'],
+    salary: 'INR 8.5 - 12.5 LPA (Market Estimate)',
+    description: 'Monitor cloud audit logs, investigate application security alerts, and automate OWASP Top 10 and IAM misconfiguration checks.',
     applyUrl: 'https://in.indeed.com/jobs?q=Junior+Cybersecurity+Analyst',
     sourceType: 'sample_dataset',
-    minCgpa: 7.0
+    minCgpa: 7.0,
+    postedAt: '6 days ago',
+    demandTrend: '+22% cloud security growth'
+  },
+  {
+    jobId: 'sample_job_11',
+    title: 'MLOps & Inference Reliability Engineer',
+    company: 'VektorOps AI',
+    platform: 'Wellfound',
+    location: 'Remote',
+    workMode: 'Remote',
+    jobType: 'Full-time',
+    experienceLevel: '1-2 years',
+    requiredSkills: ['Python', 'MLOps', 'Kubernetes', 'Docker', 'FastAPI', 'CI/CD'],
+    requiredTools: ['MLflow', 'Prometheus', 'Terraform'],
+    requiredCertifications: ['CKA Kubernetes Administrator'],
+    requiredExperience: '1+ year model deployment & container orchestration',
+    projectKeywords: ['docker', 'fastapi', 'mlops', 'monitoring', 'deployment', 'cloud run'],
+    salary: 'INR 16 - 24 LPA (Market Estimate)',
+    description: 'Scale low-latency model inference endpoints across Kubernetes clusters with automated canary rollouts, drift telemetry, and GPU autoscaling.',
+    applyUrl: 'https://wellfound.com/role/mlops-engineer',
+    sourceType: 'sample_dataset',
+    minCgpa: 7.0,
+    postedAt: '1 day ago',
+    demandTrend: '+34% MLOps growth'
+  },
+  {
+    jobId: 'sample_job_12',
+    title: 'Software Development Engineer I',
+    company: 'Naukri Tech Guild Partner',
+    platform: 'Naukri',
+    location: 'Bengaluru, India',
+    workMode: 'Hybrid',
+    jobType: 'Full-time',
+    experienceLevel: '0-1 years',
+    requiredSkills: ['Data Structures', 'Algorithms', 'Python', 'Java', 'SQL', 'Git'],
+    requiredTools: ['Docker', 'Linux', 'REST APIs'],
+    requiredCertifications: [],
+    requiredExperience: '0-1 years software development',
+    projectKeywords: ['portal', 'gateway', 'ledger', 'api', 'algorithm', 'tracker'],
+    salary: 'INR 10 - 15 LPA (Market Estimate)',
+    description: 'Design scalable backend services and clean algorithmic workflows with automated testing and collaborative code reviews.',
+    applyUrl: 'https://www.naukri.com/software-developer-jobs',
+    sourceType: 'sample_dataset',
+    minCgpa: 7.0,
+    postedAt: '2 days ago',
+    demandTrend: 'Consistent high volume'
   }
 ];
 
 export const CAREER_CATALOG = [
   {
     title: 'AI/ML Engineer',
-    requiredSkills: ['Python', 'PyTorch', 'Scikit-learn', 'FastAPI', 'Docker', 'MLOps', 'Vector Search', 'SQL'],
-    recommendedProjects: [
-      'End-to-end RAG & Semantic Document Retrieval Service with FastAPI & Evaluation Suite',
-      'Model Drift Monitoring Pipeline with Docker & Cloud Run'
+    aliases: ['AI Engineer', 'ML Engineer'],
+    requiredSkills: ['Python', 'PyTorch', 'Scikit-learn', 'FastAPI', 'Docker', 'MLOps', 'Vector Search', 'Kubernetes'],
+    recommendedCertifications: [
+      'DeepLearning.AI Machine Learning Specialization',
+      'Google Cloud Professional Machine Learning Engineer'
     ],
-    roadmap: ['Master PyTorch training loops & evaluation metrics', 'Build & containerize a FastAPI inference service', 'Deploy with experiment tracking and latency benchmarks']
+    recommendedProjects: [
+      'Semantic Document Q&A & RAG Evaluation Pipeline with Vector Search',
+      'Model Drift Monitoring Service deployed with Docker & Kubernetes'
+    ],
+    roadmap: [
+      'Master PyTorch training loops & evaluation metrics',
+      'Build & containerize a FastAPI inference service',
+      'Deploy with MLOps tracking, vector search, and latency benchmarks'
+    ]
   },
   {
     title: 'Data Scientist',
     requiredSkills: ['Python', 'Pandas', 'Scikit-learn', 'SQL', 'Statistics', 'A/B Testing', 'Feature Engineering', 'SHAP'],
+    recommendedCertifications: [
+      'Applied Data Science Specialization',
+      'Google Data Analytics Professional Certificate'
+    ],
     recommendedProjects: [
       'Customer Churn Causal & Uplift Modeling Study',
       'Interactive Forecast Accuracy Dashboard with Backtesting'
@@ -208,6 +373,7 @@ export const CAREER_CATALOG = [
   {
     title: 'Data Analyst',
     requiredSkills: ['SQL', 'Python', 'Pandas', 'Excel', 'Power BI', 'Tableau', 'Statistics', 'Data Cleaning'],
+    recommendedCertifications: ['Microsoft Power BI Data Analyst Associate', 'Google Data Analytics Certificate'],
     recommendedProjects: [
       'E-Commerce Funnel & Cohort Retention Analysis in SQL + BI',
       'Automated KPI Anomaly Briefing Script in Python'
@@ -217,6 +383,7 @@ export const CAREER_CATALOG = [
   {
     title: 'Python Developer',
     requiredSkills: ['Python', 'FastAPI', 'PostgreSQL', 'pytest', 'Docker', 'AsyncIO', 'Git', 'REST APIs'],
+    recommendedCertifications: ['PCPP Certified Professional Python Programmer', 'Docker Certified Associate'],
     recommendedProjects: [
       'High-Concurrency Async Task Queue with FastAPI & Redis',
       'CLI + PyPI Package for Automated Data Validation'
@@ -225,7 +392,8 @@ export const CAREER_CATALOG = [
   },
   {
     title: 'Full Stack Developer',
-    requiredSkills: ['JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'Bootstrap', 'React', 'Python', 'PostgreSQL'],
+    requiredSkills: ['JavaScript', 'TypeScript', 'HTML5', 'CSS3', 'Bootstrap', 'React', 'Node.js', 'PostgreSQL'],
+    recommendedCertifications: ['Meta Full-Stack Software Engineer Certificate', 'AWS Certified Developer'],
     recommendedProjects: [
       'Multi-Tenant SaaS Workspace with OAuth & Role-Based Access',
       'Real-Time Collaborative Board with Accessibility Audit'
@@ -234,7 +402,8 @@ export const CAREER_CATALOG = [
   },
   {
     title: 'Backend Developer',
-    requiredSkills: ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'Docker', 'System Design', 'Authentication', 'CI/CD'],
+    requiredSkills: ['Node.js', 'TypeScript', 'Python', 'PostgreSQL', 'Redis', 'Docker', 'System Design', 'Authentication'],
+    recommendedCertifications: ['PostgreSQL Associate Certification', 'Google Cloud Associate Cloud Engineer'],
     recommendedProjects: [
       'Distributed Rate Limiter & Idempotent Webhook Processor',
       'Multi-Region Read-Replica API Benchmark'
@@ -244,6 +413,7 @@ export const CAREER_CATALOG = [
   {
     title: 'Software Engineer',
     requiredSkills: ['Data Structures', 'Algorithms', 'Python', 'Java', 'Git', 'System Design', 'Testing', 'SQL'],
+    recommendedCertifications: ['Google Associate Cloud Engineer', 'Oracle Java SE Programmer'],
     recommendedProjects: [
       'Concurrent Key-Value Store or Search Indexer with Benchmarks',
       'CI-Verified Open-Source Library Contribution'
@@ -253,6 +423,7 @@ export const CAREER_CATALOG = [
   {
     title: 'Cloud Engineer',
     requiredSkills: ['Google Cloud', 'Docker', 'Kubernetes', 'Terraform', 'Linux', 'CI/CD', 'IAM', 'Python'],
+    recommendedCertifications: ['Google Cloud Associate Cloud Engineer', 'HashiCorp Certified Terraform Associate'],
     recommendedProjects: [
       'Terraform-Provisioned Cloud Run + Firestore Stack with Least-Privilege IAM',
       'Zero-Downtime Blue/Green CI/CD Pipeline'
@@ -262,6 +433,7 @@ export const CAREER_CATALOG = [
   {
     title: 'Cybersecurity Analyst',
     requiredSkills: ['Linux', 'Networking', 'OWASP', 'Python', 'SIEM', 'IAM', 'Cloud Security', 'Vulnerability Scanning'],
+    recommendedCertifications: ['CompTIA Security+', 'Google Cybersecurity Certificate'],
     recommendedProjects: [
       'Automated Cloud IAM Misconfiguration & Secret Scanner in Python',
       'SOC Alert Triage Playbook with Log Correlation'
@@ -271,6 +443,7 @@ export const CAREER_CATALOG = [
   {
     title: 'Business Analyst',
     requiredSkills: ['SQL', 'Excel', 'Requirements Gathering', 'Process Modeling', 'Power BI', 'Stakeholder Communication', 'Statistics'],
+    recommendedCertifications: ['IIBA ECBA Entry Certificate', 'Microsoft Power BI Analyst'],
     recommendedProjects: [
       'SaaS Pricing & Unit Economics Sensitivity Model',
       'End-to-End Product Requirements & Workflow Optimization Case Study'
@@ -278,3 +451,44 @@ export const CAREER_CATALOG = [
     roadmap: ['Master SQL reporting & spreadsheet financial modeling', 'Practice structured PRD and KPI tree authoring', 'Build executive storytelling skills']
   }
 ];
+
+export const FALLBACK_MARKET_INTELLIGENCE = {
+  platforms_monitored: [
+    'LinkedIn',
+    'Indeed',
+    'Naukri',
+    'Glassdoor',
+    'Wellfound',
+    'Google Careers',
+    'Microsoft Careers',
+    'Amazon Careers'
+  ],
+  platform_metrics: [
+    { platform: 'LinkedIn', active_roles: 4820, top_role: 'AI Engineer', velocity: '+18% this week', avg_fit_benchmark: 78 },
+    { platform: 'Google Careers', active_roles: 920, top_role: 'ML Engineer', velocity: '+24% AI hiring', avg_fit_benchmark: 82 },
+    { platform: 'Microsoft Careers', active_roles: 1140, top_role: 'Applied AI Engineer', velocity: '+21% Copilot stack', avg_fit_benchmark: 80 },
+    { platform: 'Amazon Careers', active_roles: 1380, top_role: 'Cloud & ML Engineer', velocity: '+16% AWS/Bedrock', avg_fit_benchmark: 77 },
+    { platform: 'Indeed', active_roles: 3910, top_role: 'Data Scientist', velocity: '+12% hybrid roles', avg_fit_benchmark: 74 },
+    { platform: 'Naukri', active_roles: 5240, top_role: 'Python / AI Developer', velocity: '+15% India tech', avg_fit_benchmark: 76 },
+    { platform: 'Glassdoor', active_roles: 2150, top_role: 'Full Stack Engineer', velocity: '+11% salary transparency', avg_fit_benchmark: 75 },
+    { platform: 'Wellfound', active_roles: 1640, top_role: 'Founding AI Engineer', velocity: '+31% GenAI startups', avg_fit_benchmark: 79 }
+  ],
+  trending_skills: [
+    { skill: 'Generative AI', category: 'AI & GenAI', demand_score: 96, growth_rate: '+48% QoQ', market_demand: 'Very High Market Demand', open_roles_count: 14820, learning_time: '3 Weeks', difficulty: 'Intermediate' },
+    { skill: 'RAG Systems', category: 'AI & GenAI', demand_score: 93, growth_rate: '+52% QoQ', market_demand: 'Very High Market Demand', open_roles_count: 7850, learning_time: '2 Weeks', difficulty: 'Intermediate' },
+    { skill: 'MLOps', category: 'Cloud & MLOps', demand_score: 92, growth_rate: '+34% QoQ', market_demand: 'Very High Market Demand', open_roles_count: 11250, learning_time: '4 Weeks', difficulty: 'Advanced' },
+    { skill: 'LangChain', category: 'AI & GenAI', demand_score: 91, growth_rate: '+41% QoQ', market_demand: 'Very High Market Demand', open_roles_count: 9340, learning_time: '2 Weeks', difficulty: 'Intermediate' },
+    { skill: 'Kubernetes', category: 'Cloud & MLOps', demand_score: 90, growth_rate: '+26% QoQ', market_demand: 'Very High Market Demand', open_roles_count: 13410, learning_time: '1 Month', difficulty: 'Advanced' },
+    { skill: 'Vector Databases', category: 'AI & GenAI', demand_score: 89, growth_rate: '+37% QoQ', market_demand: 'Very High Market Demand', open_roles_count: 8620, learning_time: '2 Weeks', difficulty: 'Intermediate' },
+    { skill: 'Docker', category: 'Cloud & MLOps', demand_score: 88, growth_rate: '+22% QoQ', market_demand: 'High Market Demand', open_roles_count: 16200, learning_time: '2 Weeks', difficulty: 'Beginner' },
+    { skill: 'Apache Kafka', category: 'Data Engineering', demand_score: 79, growth_rate: '+19% QoQ', market_demand: 'Growing Demand', open_roles_count: 6890, learning_time: '3 Weeks', difficulty: 'Intermediate' }
+  ],
+  heatmap_skills: ['Python', 'Generative AI', 'RAG Systems', 'Docker', 'Kubernetes', 'MLOps', 'Vector Databases', 'TypeScript'],
+  demand_heatmap: [
+    { role: 'AI Engineer', scores: { Python: 98, 'Generative AI': 96, 'RAG Systems': 95, Docker: 84, Kubernetes: 78, MLOps: 89, 'Vector Databases': 92, TypeScript: 58 } },
+    { role: 'ML Engineer', scores: { Python: 97, 'Generative AI': 86, 'RAG Systems': 82, Docker: 90, Kubernetes: 88, MLOps: 95, 'Vector Databases': 80, TypeScript: 42 } },
+    { role: 'Data Scientist', scores: { Python: 96, 'Generative AI': 76, 'RAG Systems': 68, Docker: 64, Kubernetes: 45, MLOps: 72, 'Vector Databases': 61, TypeScript: 35 } },
+    { role: 'Full Stack Developer', scores: { Python: 74, 'Generative AI': 71, 'RAG Systems': 66, Docker: 85, Kubernetes: 68, MLOps: 48, 'Vector Databases': 64, TypeScript: 96 } },
+    { role: 'Cloud / MLOps Engineer', scores: { Python: 82, 'Generative AI': 65, 'RAG Systems': 58, Docker: 98, Kubernetes: 97, MLOps: 96, 'Vector Databases': 69, TypeScript: 52 } }
+  ]
+};
