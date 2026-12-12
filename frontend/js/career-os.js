@@ -610,23 +610,28 @@ export function initCareerCoachWidget({ uid, latestAnalysis, health }) {
       const certs = Array.from(new Set([...(latestAnalysis?.certifications || []), ...(prefs.completedCerts || [])]));
       const activeHealth = health?.available ? health : await checkBackendHealth();
 
-      let reply;
+      let reply = null;
       if (activeHealth?.available) {
-        reply = await authorizedApiFetch('/api/coach/ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question: cleanQ,
-            target_role: prefs.dreamRole || 'AI/ML Engineer',
-            candidate_skills: flatSkills,
-            projects: latestAnalysis?.projects || [],
-            certifications: certs,
-            overall_score: latestAnalysis?.overallScore || 0,
-            skill_progress: profMap,
-            completed_milestones: (prefs.completedMilestones || []).length
-          })
-        });
-      } else {
+        try {
+          reply = await authorizedApiFetch('/api/coach/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: cleanQ,
+              target_role: prefs.dreamRole || 'AI/ML Engineer',
+              candidate_skills: flatSkills,
+              projects: latestAnalysis?.projects || [],
+              certifications: certs,
+              overall_score: latestAnalysis?.overallScore || 0,
+              skill_progress: profMap,
+              completed_milestones: (prefs.completedMilestones || []).length
+            })
+          });
+        } catch {
+          reply = null;
+        }
+      }
+      if (!reply) {
         const readiness = computeLocalDreamReadiness(uid, latestAnalysis, prefs.dreamRole);
         const jobs = computeClientMatchedJobs(latestAnalysis, uid);
         reply = {

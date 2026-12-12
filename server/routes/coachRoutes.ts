@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
-import { requireAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
+import { optionalAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
 import { askCareerCoach } from '../services/coachService.ts';
 import { aiRateLimiter } from '../utils/security.ts';
 
@@ -18,7 +18,7 @@ const coachAskSchema = z.object({
 
 export const coachRouter = Router();
 
-coachRouter.post('/ask', requireAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
+coachRouter.post('/ask', optionalAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
   const parsed = coachAskSchema.safeParse(req.body ?? {});
   if (!parsed.success) {

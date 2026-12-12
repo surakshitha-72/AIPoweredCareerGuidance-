@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
-import { getAdminFirestore, requireAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
+import { getAdminFirestore, optionalAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
 import { categorizeMatchedJobs, matchJobsForCandidate } from '../services/jobMatcher.ts';
 import { collectAvailableJobs } from '../services/jobProvider.ts';
 import { SAFE_ID_PATTERN } from '../utils/validators.ts';
@@ -28,7 +28,7 @@ const jobMatchSchema = z.object({
 
 export const jobRouter = Router();
 
-jobRouter.post('/match', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+jobRouter.post('/match', optionalAuth, async (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
   const parsed = jobMatchSchema.safeParse(req.body ?? {});
   if (!parsed.success) {

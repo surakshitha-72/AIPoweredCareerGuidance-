@@ -88,6 +88,103 @@ async function extractDocxTextInBrowser(file) {
   return '';
 }
 
+function extractPdfOperatorsText(content) {
+  const chunks = [];
+  const tjMatches = content.match(/\((?:\\.|[^\\()])*\)\s*Tj/g) || [];
+  for (const m of tjMatches) {
+    const inner = m.slice(1, m.lastIndexOf(')'));
+    const decoded = inner
+      .replace(/\\n/g, '\n')
+      .replace(/\\r/g, '\n')
+      .replace(/\\t/g, ' ')
+      .replace(/\\\(/g, '(')
+      .replace(/\\\)/g, ')')
+      .replace(/\\\\/g, '\\');
+    if (decoded.trim()) chunks.push(decoded);
+  }
+  const tjArrMatches = content.match(/\[(?:[^[\]]*)\]\s*TJ/g) || [];
+  for (const arr of tjArrMatches) {
+    const parts = arr.match(/\((?:\\.|[^\\()])*\)/g) || [];
+    const joined = parts
+      .map((p) =>
+        p
+          .slice(1, -1)
+          .replace(/\\n/g, '\n')
+          .replace(/\\r/g, '\n')
+          .replace(/\\t/g, ' ')
+          .replace(/\\\(/g, '(')
+          .replace(/\\\)/g, ')')
+          .replace(/\\\\/g, '\\')
+      )
+      .join('');
+    if (joined.trim()) chunks.push(joined);
+  }
+  return chunks.join('\n');
+}
+
+async function decompressPdfStream(rawBytes) {
+  if (typeof DecompressionStream === 'undefined') return '';
+  const decoder = new TextDecoder('latin1');
+  for (const format of ['deflate', 'deflate-raw']) {
+    try {
+      const ds = new DecompressionStream(format);
+      const writer = ds.writable.getWriter();
+      writer.write(rawBytes);
+      writer.close();
+      const out = await new Response(ds.readable).arrayBuffer();
+      return decoder.decode(out);
+    } catch {
+      // try next deflate format
+    }
+  }
+  return '';
+}
+
+async function extractPdfTextInBrowser(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const latin1 = new TextDecoder('latin1').decode(buf);
+  if (!latin1.includes('%PDF-')) {
+    throw new Error('File does not appear to be a valid PDF document.');
+  }
+
+  const collected = [];
+  const streamRegex = /stream\r?\n/g;
+  let match;
+  while ((match = streamRegex.exec(latin1)) !== null) {
+    const startIdx = match.index + match[0].length;
+    const endIdx = latin1.indexOf('endstream', startIdx);
+    if (endIdx === -1) break;
+    let sliceEnd = endIdx;
+    while (sliceEnd > startIdx && (buf[sliceEnd - 1] === 10 || buf[sliceEnd - 1] === 13)) {
+      sliceEnd -= 1;
+    }
+    const streamBytes = buf.slice(startIdx, sliceEnd);
+    const headerContext = latin1.slice(Math.max(0, match.index - 220), match.index);
+    let contentText = '';
+    if (headerContext.includes('FlateDecode')) {
+      contentText = await decompressPdfStream(streamBytes);
+    } else {
+      contentText = latin1.slice(startIdx, sliceEnd);
+    }
+    if (contentText) {
+      const parsed = extractPdfOperatorsText(contentText);
+      if (parsed.trim()) collected.push(parsed.trim());
+    }
+    streamRegex.lastIndex = endIdx + 9;
+  }
+
+  if (!collected.length) {
+    const direct = extractPdfOperatorsText(latin1);
+    if (direct.trim()) collected.push(direct.trim());
+  }
+
+  return collected
+    .join('\n')
+    .replace(/\r\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function buildPreviewAnalysisFromVerifiedText(rawText, resumeId, userId, analysisId) {
   const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const lower = rawText.toLowerCase();
@@ -463,14 +560,14 @@ async function initUploadPage({ user, db, health: initialHealth }) {
         health = await checkPythonBackendHealth();
       }
 
-      if (health.available || currentFileMeta.fileType === 'pdf') {
+      if (health.available) {
         const form = new FormData();
         form.append('file', selectedFile, selectedFile.name);
         form.append('ocr_enabled', String(Boolean(ocrToggle?.checked)));
         form.append('consent_given', String(Boolean(consentCheck.checked)));
 
         const res = await authorizedApiFetch('/api/resumes/upload', { method: 'POST', body: form });
-        if (res?.warning) {
+        if (res?.warning && !String(res.warning).toLowerCase().includes('local career coach mode')) {
           showToast(res.warning, 'info');
         }
         const extractedText = typeof res?.raw_text === 'string'
@@ -502,6 +599,22 @@ async function initUploadPage({ user, db, health: initialHealth }) {
         showToast('Resume text extracted and ready for inspection.', 'success');
         editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         editor.focus();
+      } else if (currentFileMeta.fileType === 'pdf') {
+        const text = await extractPdfTextInBrowser(selectedFile);
+        if (text.trim()) {
+          editor.value = text;
+          currentFileMeta.extractionMethod = 'browser-verified';
+          methodLabel.textContent = 'Local Browser PDF Extraction';
+          progressText.textContent = `PDF text extracted locally (${text.trim().length.toLocaleString()} characters). Review and verify text before running analysis.`;
+          showToast('Resume text extracted locally in browser.', 'success');
+          editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          editor.focus();
+        } else {
+          methodLabel.textContent = 'No selectable text found';
+          const noTextMsg = 'No selectable text detected in this PDF (it may be a scanned image PDF). You can paste text directly into the editor or try a text-based PDF.';
+          progressText.textContent = noTextMsg;
+          showToast(noTextMsg, 'error');
+        }
       } else if (currentFileMeta.fileType === 'docx') {
         const text = await extractDocxTextInBrowser(selectedFile);
         if (text.trim()) {
@@ -518,6 +631,22 @@ async function initUploadPage({ user, db, health: initialHealth }) {
         }
       }
     } catch (err) {
+      if (currentFileMeta.fileType === 'pdf') {
+        try {
+          const browserPdfText = await extractPdfTextInBrowser(selectedFile);
+          if (browserPdfText.trim()) {
+            editor.value = browserPdfText;
+            currentFileMeta.extractionMethod = 'browser-verified';
+            methodLabel.textContent = 'Local Browser PDF Fallback';
+            progressText.textContent = `Extracted locally (${browserPdfText.trim().length.toLocaleString()} characters).`;
+            showToast('Extracted PDF locally in browser.', 'info');
+            editor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+          }
+        } catch {
+          // continue to show friendly error below
+        }
+      }
       if (currentFileMeta.fileType === 'docx') {
         try {
           const browserText = await extractDocxTextInBrowser(selectedFile);
@@ -526,7 +655,7 @@ async function initUploadPage({ user, db, health: initialHealth }) {
             currentFileMeta.extractionMethod = 'browser-verified';
             methodLabel.textContent = 'Client DOCX XML fallback';
             progressText.textContent = `Extracted locally (${browserText.trim().length.toLocaleString()} characters).`;
-            showToast('Server unavailable — extracted DOCX locally in browser.', 'info');
+            showToast('Extracted DOCX locally in browser.', 'info');
             return;
           }
         } catch {

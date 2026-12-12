@@ -17,31 +17,156 @@ import {
 } from './firebase-client.js';
 
 const PENDING_REDIRECT_KEY = 'career_guidance_auth_redirect';
+const LOCAL_MODE_KEY = 'career_guidance_local_mode_v1';
+const LOCAL_BANNER_MESSAGE = 'Authentication unavailable. Running in Local Career Coach Mode.';
+
 let signInInFlight = false;
 let landingBound = false;
 
+export function enableLocalCoachMode(reason = 'auth_unavailable') {
+  const payload = {
+    active: true,
+    reason,
+    host: window.location?.host || '',
+    updatedAt: Date.now()
+  };
+  try {
+    sessionStorage.setItem(LOCAL_MODE_KEY, JSON.stringify(payload));
+    localStorage.setItem(LOCAL_MODE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota / restricted storage errors
+  }
+  return payload;
+}
+
+export function clearLocalCoachMode() {
+  try {
+    sessionStorage.removeItem(LOCAL_MODE_KEY);
+    localStorage.removeItem(LOCAL_MODE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getLocalCoachMode() {
+  for (const storage of [sessionStorage, localStorage]) {
+    try {
+      const raw = storage.getItem(LOCAL_MODE_KEY);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.active) return parsed;
+    } catch {
+      // Ignore malformed storage entries
+    }
+  }
+  return { active: false, reason: null };
+}
+
+function isAuthBlockedOrUnavailableError(error) {
+  const code = String(error?.code || '').toLowerCase();
+  const msg = String(error?.message || '').toLowerCase();
+  if (
+    [
+      'auth/unauthorized-domain',
+      'auth/operation-not-allowed',
+      'auth/invalid-api-key',
+      'auth/app-not-authorized',
+      'auth/network-request-failed',
+      'auth/internal-error',
+      'auth/configuration-not-found',
+      'auth/web-storage-unsupported',
+      'auth/invalid-app-credential'
+    ].includes(code)
+  ) {
+    return true;
+  }
+  return (
+    msg.includes('unauthorized-domain') ||
+    msg.includes('authorized domain') ||
+    msg.includes('firebase:') ||
+    msg.includes('(auth/')
+  );
+}
+
 function formatAuthErrorMessage(error) {
-  const code = error?.code || '';
-  const originHost = window.location?.host || 'current domain';
+  const code = String(error?.code || '').toLowerCase();
 
   switch (code) {
     case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed before completing login.';
     case 'auth/cancelled-popup-request':
-      return 'Another sign-in popup request is already open.';
+      return 'Google sign-in was canceled. You can continue anytime in Local Career Coach Mode.';
     case 'auth/popup-blocked':
-      return 'Sign-in popup was blocked by your browser. Switching to redirect sign-in...';
+      return 'Browser popup was blocked — switching to redirect or Local Career Coach Mode.';
     case 'auth/unauthorized-domain':
-      return `Domain "${originHost}" is unavailable in Firebase Authentication authorized domains — continuing in local mode.`;
     case 'auth/operation-not-allowed':
-      return 'Google Sign-In provider is disabled — continuing in local mode.';
-    case 'auth/network-request-failed':
-      return 'Network error communicating with Google Authentication — continuing in local mode.';
     case 'auth/invalid-api-key':
-      return 'Firebase configuration unavailable — continuing in local mode.';
+    case 'auth/app-not-authorized':
+    case 'auth/network-request-failed':
+    case 'auth/internal-error':
+    case 'auth/configuration-not-found':
+      return LOCAL_BANNER_MESSAGE;
     default:
-      return error instanceof Error ? error.message : 'Authentication unavailable — continuing in local mode.';
+      if (isAuthBlockedOrUnavailableError(error)) {
+        return LOCAL_BANNER_MESSAGE;
+      }
+      return LOCAL_BANNER_MESSAGE;
   }
+}
+
+export function renderLocalCoachBanner(show = true) {
+  const existing = document.getElementById('local-coach-mode-banner');
+  if (!show) {
+    if (existing) existing.remove();
+    return;
+  }
+  if (existing) return;
+
+  const banner = document.createElement('div');
+  banner.id = 'local-coach-mode-banner';
+  banner.className = 'local-coach-banner mb-4';
+  banner.setAttribute('role', 'status');
+  banner.setAttribute('aria-live', 'polite');
+  banner.innerHTML = `
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-shield-check text-info fs-5 flex-shrink-0" aria-hidden="true"></i>
+        <div>
+          <strong class="text-bright">${LOCAL_BANNER_MESSAGE}</strong>
+          <div class="small text-secondary">
+            Resumes, skill analysis, roadmaps, and job recommendations run seamlessly and save in browser local storage.
+          </div>
+        </div>
+      </div>
+      <span class="local-coach-badge font-mono">LOCAL COACH MODE</span>
+    </div>
+  `;
+
+  const appContent = document.querySelector('main.app-content');
+  if (appContent) {
+    appContent.prepend(banner);
+    return;
+  }
+
+  const landingHeroContainer = document.querySelector('#home .container');
+  if (landingHeroContainer) {
+    landingHeroContainer.prepend(banner);
+    return;
+  }
+
+  const mainEl = document.querySelector('main');
+  if (mainEl) {
+    mainEl.prepend(banner);
+  }
+}
+
+function enterLocalModeAndRedirect(redirectUrl, reason = 'auth_unavailable') {
+  enableLocalCoachMode(reason);
+  renderLocalCoachBanner(true);
+  showToast(LOCAL_BANNER_MESSAGE, 'info');
+  if (redirectUrl) {
+    window.location.href = redirectUrl;
+  }
+  return LOCAL_DEV_USER;
 }
 
 export async function signInWithGoogle(redirectUrl = 'dashboard.html') {
@@ -49,14 +174,17 @@ export async function signInWithGoogle(redirectUrl = 'dashboard.html') {
   signInInFlight = true;
 
   try {
+    const localState = getLocalCoachMode();
+    if (localState.active && localState.reason === 'auth_unavailable') {
+      return enterLocalModeAndRedirect(redirectUrl, 'auth_unavailable');
+    }
+
     const fb = await initFirebase();
     const health = await checkBackendHealth().catch(() => ({ available: false, data: null }));
     const devModeEnabled = Boolean(health?.data?.development_mode);
 
     if (fb.unavailable || !fb.auth) {
-      showToast('Firebase authentication unavailable — entering local development workspace.', 'info');
-      if (redirectUrl) window.location.href = redirectUrl;
-      return LOCAL_DEV_USER;
+      return enterLocalModeAndRedirect(redirectUrl, 'auth_unavailable');
     }
 
     const provider = new GoogleAuthProvider();
@@ -65,6 +193,8 @@ export async function signInWithGoogle(redirectUrl = 'dashboard.html') {
     try {
       const result = await signInWithPopup(fb.auth, provider);
       const user = result.user;
+      clearLocalCoachMode();
+      renderLocalCoachBanner(false);
       if (!devModeEnabled && fb.db) {
         try {
           await ensureUserProfile(fb.db, user);
@@ -78,37 +208,32 @@ export async function signInWithGoogle(redirectUrl = 'dashboard.html') {
       }
       return user;
     } catch (error) {
-      if (error?.code === 'auth/popup-blocked') {
+      const code = String(error?.code || '').toLowerCase();
+
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        showToast(formatAuthErrorMessage(error), 'info');
+        return null;
+      }
+
+      if (code === 'auth/popup-blocked') {
         showToast(formatAuthErrorMessage(error), 'info');
         if (redirectUrl) {
           sessionStorage.setItem(PENDING_REDIRECT_KEY, redirectUrl);
         }
-        await signInWithRedirect(fb.auth, provider);
-        return null;
+        try {
+          await signInWithRedirect(fb.auth, provider);
+          return null;
+        } catch {
+          return enterLocalModeAndRedirect(redirectUrl, 'auth_unavailable');
+        }
       }
 
-      if (devModeEnabled && error?.code !== 'auth/popup-closed-by-user') {
-        showToast(formatAuthErrorMessage(error), 'info');
-        if (redirectUrl) window.location.href = redirectUrl;
-        return LOCAL_DEV_USER;
-      }
-
-      const friendly = formatAuthErrorMessage(error);
-      console.warn('Google Sign-In notice:', error?.code || error, error);
-      showToast(friendly, 'error');
-      throw error;
+      // Domain unauthorized or Firebase Auth blocked/unavailable -> auto-switch cleanly to Local Mode
+      console.warn('Google Sign-In fallback to Local Career Coach Mode:', code || 'auth_unavailable');
+      return enterLocalModeAndRedirect(redirectUrl, 'auth_unavailable');
     }
-  } catch (outerErr) {
-    const health = await checkBackendHealth().catch(() => ({ available: false, data: null }));
-    if (health?.data?.development_mode) {
-      showToast('Continuing in local development mode.', 'info');
-      if (redirectUrl) window.location.href = redirectUrl;
-      return LOCAL_DEV_USER;
-    }
-    if (!outerErr?.code) {
-      showToast(formatAuthErrorMessage(outerErr), 'error');
-    }
-    throw outerErr;
+  } catch {
+    return enterLocalModeAndRedirect(redirectUrl, 'auth_unavailable');
   } finally {
     signInInFlight = false;
   }
@@ -167,10 +292,14 @@ export async function requireAuth(onAuthenticated) {
 
   const devModeEnabled = Boolean(health?.data?.development_mode);
 
-  const activateLocalFallback = async (reason) => {
-    if (reason) {
-      console.warn(reason);
-      showToast(reason, 'info');
+  const activateLocalFallback = async (reasonKey = 'guest', toastMessage = null) => {
+    const current = getLocalCoachMode();
+    if (!current.active || reasonKey === 'auth_unavailable') {
+      enableLocalCoachMode(reasonKey);
+    }
+    renderLocalCoachBanner(true);
+    if (toastMessage) {
+      showToast(toastMessage, 'info');
     }
     hydrateUserChrome(LOCAL_DEV_USER);
     const ctx = {
@@ -187,13 +316,19 @@ export async function requireAuth(onAuthenticated) {
   };
 
   if (fb.unavailable || !fb.auth) {
-    return activateLocalFallback('Firebase authentication unavailable — running in local mode.');
+    return activateLocalFallback('auth_unavailable');
   }
 
   try {
-    await getRedirectResult(fb.auth);
+    const redirectRes = await getRedirectResult(fb.auth);
+    if (redirectRes?.user) {
+      clearLocalCoachMode();
+    }
   } catch (err) {
-    console.warn('Redirect sign-in check warning:', err);
+    if (isAuthBlockedOrUnavailableError(err)) {
+      enableLocalCoachMode('auth_unavailable');
+    }
+    console.warn('Redirect sign-in unavailable; continuing in Local Career Coach Mode.');
   }
 
   return new Promise((resolve) => {
@@ -201,11 +336,9 @@ export async function requireAuth(onAuthenticated) {
     const timeoutId = setTimeout(async () => {
       if (settled) return;
       settled = true;
-      const ctx = await activateLocalFallback(
-        'Firebase session check timed out — continuing in local mode.'
-      );
+      const ctx = await activateLocalFallback('auth_unavailable');
       resolve(ctx);
-    }, 3500);
+    }, 3000);
 
     const unsub = onAuthStateChanged(fb.auth, async (user) => {
       if (settled) return;
@@ -214,14 +347,15 @@ export async function requireAuth(onAuthenticated) {
       unsub();
 
       if (!user) {
-        if (devModeEnabled) {
-          const ctx = await activateLocalFallback(null);
-          resolve(ctx);
-          return;
-        }
-        window.location.href = 'index.html#auth-required';
+        const localState = getLocalCoachMode();
+        const reason = localState.active ? localState.reason : (devModeEnabled ? 'guest' : 'auth_unavailable');
+        const ctx = await activateLocalFallback(reason);
+        resolve(ctx);
         return;
       }
+
+      clearLocalCoachMode();
+      renderLocalCoachBanner(false);
 
       // When DEVELOPMENT_MODE=true, skip Firestore writes and use local persistence cleanly
       const activeDb = devModeEnabled ? null : fb.db;
@@ -256,7 +390,7 @@ export function hydrateUserChrome(user) {
     el.textContent = user.displayName || user.email?.split('@')[0] || 'Candidate';
   });
   emailEls.forEach((el) => {
-    const email = user.email || '';
+    const email = user.isLocalMode ? 'Browser Local Storage' : (user.email || '');
     el.textContent = email;
     el.title = email;
   });
@@ -271,33 +405,44 @@ export function hydrateUserChrome(user) {
   });
 
   document.querySelectorAll('[data-logout-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => signOutUser('index.html'));
+    if (user.isLocalMode) {
+      btn.textContent = 'Back to Home';
+    }
+    if (!btn.dataset.boundLogout) {
+      btn.dataset.boundLogout = 'true';
+      btn.addEventListener('click', () => signOutUser('index.html'));
+    }
   });
 }
 
 async function bindLandingAuth() {
   if (landingBound) return;
   const landingGoogleBtns = document.querySelectorAll('[data-google-signin]');
+  const guestContinueBtns = document.querySelectorAll('[data-guest-continue]');
   const navAuthBtn = document.getElementById('nav-auth-btn');
-  if (landingGoogleBtns.length === 0 && !navAuthBtn) return;
+  if (landingGoogleBtns.length === 0 && guestContinueBtns.length === 0 && !navAuthBtn) return;
   landingBound = true;
 
   let currentAuthUser = null;
-  let devModeEnabled = false;
+  const localState = getLocalCoachMode();
+  if (localState.active) {
+    renderLocalCoachBanner(true);
+  }
 
-  const health = await checkBackendHealth().catch(() => ({ available: false, data: null }));
-  devModeEnabled = Boolean(health?.data?.development_mode);
+  guestContinueBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-redirect') || 'dashboard.html';
+      enableLocalCoachMode('guest');
+      window.location.href = target;
+    });
+  });
 
   if (navAuthBtn) {
     navAuthBtn.addEventListener('click', () => {
-      if (currentAuthUser) {
+      if (currentAuthUser || getLocalCoachMode().active) {
         window.location.href = 'dashboard.html';
-      } else if (devModeEnabled && currentAuthUser === null) {
-        void signInWithGoogle('dashboard.html').catch(() => {
-          window.location.href = 'dashboard.html';
-        });
       } else {
-        void signInWithGoogle('dashboard.html').catch(() => {});
+        void signInWithGoogle('dashboard.html');
       }
     });
   }
@@ -305,25 +450,24 @@ async function bindLandingAuth() {
   landingGoogleBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.getAttribute('data-redirect') || 'dashboard.html';
-      if (currentAuthUser) {
+      if (currentAuthUser || getLocalCoachMode().active) {
         window.location.href = target;
-      } else if (devModeEnabled) {
-        void signInWithGoogle(target).catch(() => {
-          window.location.href = target;
-        });
       } else {
-        void signInWithGoogle(target).catch(() => {});
+        void signInWithGoogle(target);
       }
     });
   });
 
-  if (window.location.hash === '#auth-required') {
-    showToast('Please sign in with Google to access your career dashboard.');
-  }
-
   try {
-    const fb = await initFirebase();
+    const [health, fb] = await Promise.all([
+      checkBackendHealth().catch(() => ({ available: false, data: null })),
+      initFirebase()
+    ]);
+    const devModeEnabled = Boolean(health?.data?.development_mode);
+
     if (fb.unavailable || !fb.auth) {
+      enableLocalCoachMode('auth_unavailable');
+      renderLocalCoachBanner(true);
       if (navAuthBtn) navAuthBtn.textContent = 'Open Dashboard';
       return;
     }
@@ -331,6 +475,8 @@ async function bindLandingAuth() {
     try {
       const redirectResult = await getRedirectResult(fb.auth);
       if (redirectResult?.user) {
+        clearLocalCoachMode();
+        renderLocalCoachBanner(false);
         await ensureUserProfile(devModeEnabled ? null : fb.db, redirectResult.user);
         const pendingTarget = sessionStorage.getItem(PENDING_REDIRECT_KEY) || 'dashboard.html';
         sessionStorage.removeItem(PENDING_REDIRECT_KEY);
@@ -339,18 +485,35 @@ async function bindLandingAuth() {
         return;
       }
     } catch (redirectErr) {
+      const pendingTarget = sessionStorage.getItem(PENDING_REDIRECT_KEY);
       sessionStorage.removeItem(PENDING_REDIRECT_KEY);
-      console.warn('Google redirect result warning:', redirectErr);
+      if (isAuthBlockedOrUnavailableError(redirectErr)) {
+        enableLocalCoachMode('auth_unavailable');
+        renderLocalCoachBanner(true);
+        showToast(LOCAL_BANNER_MESSAGE, 'info');
+        if (pendingTarget) {
+          window.location.href = pendingTarget;
+          return;
+        }
+      }
     }
 
     onAuthStateChanged(fb.auth, (user) => {
       currentAuthUser = user;
+      if (user) {
+        clearLocalCoachMode();
+        renderLocalCoachBanner(false);
+      }
       if (navAuthBtn) {
-        navAuthBtn.textContent = user || devModeEnabled ? 'Open Dashboard' : 'Sign in with Google';
+        navAuthBtn.textContent = user || devModeEnabled || getLocalCoachMode().active
+          ? 'Open Dashboard'
+          : 'Sign in with Google';
       }
     });
-  } catch (err) {
-    console.warn('Auth landing fallback:', err);
+  } catch {
+    enableLocalCoachMode('auth_unavailable');
+    renderLocalCoachBanner(true);
+    if (navAuthBtn) navAuthBtn.textContent = 'Open Dashboard';
   }
 }
 

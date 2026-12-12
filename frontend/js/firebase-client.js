@@ -36,7 +36,7 @@ export const OperationType = {
 
 export const LOCAL_DEV_USER = {
   uid: 'dev_local_user',
-  displayName: 'Local Developer',
+  displayName: 'Guest (Local Mode)',
   email: 'dev@local.career-guidance',
   photoURL: '',
   emailVerified: true,
@@ -418,40 +418,21 @@ async function resolveOptionalBearerToken() {
   try {
     const { auth, unavailable } = await initFirebase();
     if (unavailable || !auth?.currentUser) {
-      return {
-        token: null,
-        warning: null
-      };
+      return { token: null, warning: null };
     }
     try {
       const token = await auth.currentUser.getIdToken();
-      if (!token) {
-        return {
-          token: null,
-          warning: 'Firebase ID token unavailable — continuing in anonymous local mode.'
-        };
-      }
-      return { token, warning: null };
+      return { token: token || null, warning: null };
     } catch {
-      return {
-        token: null,
-        warning: 'Could not refresh Firebase token — continuing upload/request in local mode.'
-      };
+      return { token: null, warning: null };
     }
   } catch {
-    return {
-      token: null,
-      warning: 'Authentication unavailable — continuing in anonymous local mode.'
-    };
+    return { token: null, warning: null };
   }
 }
 
 export async function authorizedApiFetch(path, options = {}) {
-  const { token, warning } = await resolveOptionalBearerToken();
-  if (warning) {
-    console.warn(warning);
-    showToast(warning, 'info');
-  }
+  const { token } = await resolveOptionalBearerToken();
 
   const executeRequest = async (targetBase, bearerToken) => {
     const headers = new Headers(options.headers || {});

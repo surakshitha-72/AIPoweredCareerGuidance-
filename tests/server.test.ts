@@ -541,7 +541,7 @@ test('DEVELOPMENT_MODE=true runs full upload, analysis, career, and sample jobs 
   }
 });
 
-test('DEVELOPMENT_MODE=false recovers uploads with bad/expired tokens and enforces CORS headers', async () => {
+test('DEVELOPMENT_MODE=false recovers gracefully on core career routes without Firebase Auth and enforces CORS headers', async () => {
   const prevEnv = process.env.NODE_ENV;
   const prevDev = process.env.DEVELOPMENT_MODE;
   process.env.NODE_ENV = 'production';
@@ -564,17 +564,30 @@ test('DEVELOPMENT_MODE=false recovers uploads with bad/expired tokens and enforc
     for (const [method, endpoint] of [
       ['GET', '/api/users/me'],
       ['PUT', '/api/users/me'],
-      ['POST', '/api/analysis/run'],
-      ['POST', '/api/analysis/skill-gap'],
-      ['POST', '/api/careers/recommend'],
-      ['POST', '/api/careers/dream-readiness'],
-      ['POST', '/api/jobs/match'],
-      ['POST', '/api/coach/ask'],
     ]) {
       const res = await fetch(`${baseUrl}${endpoint}`, { method });
       assert.equal(res.status, 401, `${method} ${endpoint} should require Bearer token when DEVELOPMENT_MODE=false`);
       const bodyText = await res.text();
       assert.ok(!bodyText.includes('Invalid or expired Firebase ID token'));
+    }
+
+    // Core Career Coach workflows MUST NOT hard-fail without Firebase Auth even when DEVELOPMENT_MODE=false
+    const coreCalls: Array<[string, string, unknown?]> = [
+      ['POST', '/api/analysis/run', { resume_id: 'res_local_1', raw_text: 'Ananya Sharma B.Tech Computer Science Python FastAPI Docker SQL Projects: Built RAG Engine' }],
+      ['POST', '/api/analysis/skill-gap', { target_role: 'AI/ML Engineer', existing_skills: ['Python', 'SQL'] }],
+      ['POST', '/api/careers/recommend', { technical_skills: { languages: ['Python'] }, projects: [{ title: 'ML App' }] }],
+      ['POST', '/api/careers/dream-readiness', { target_role: 'AI/ML Engineer', existing_skills: ['Python'] }],
+      ['POST', '/api/jobs/match', { candidate_skills: ['Python', 'FastAPI'] }],
+      ['POST', '/api/coach/ask', { question: 'What skills should I learn next?', candidate_skills: ['Python'] }],
+      ['GET', '/api/market/intelligence'],
+    ];
+    for (const [method, endpoint, payload] of coreCalls) {
+      const res = await fetch(`${baseUrl}${endpoint}`, {
+        method,
+        headers: payload ? { 'Content-Type': 'application/json' } : undefined,
+        body: payload ? JSON.stringify(payload) : undefined,
+      });
+      assert.equal(res.status, 200, `${method} ${endpoint} should succeed in Local Career Coach Mode without Firebase Auth`);
     }
 
     // Resume upload MUST NOT hard-fail on invalid or expired Firebase ID tokens
@@ -604,6 +617,7 @@ test('DEVELOPMENT_MODE=false recovers uploads with bad/expired tokens and enforc
     for (const studioOrigin of [
       'https://aistudio.google.com',
       'https://ais-dev-kcdkbkd5qlgn4jvpunpsj2-448893359204.asia-southeast1.run.app',
+      'https://ai-powered-career-guidance-ten.vercel.app',
     ]) {
       const preflight = await fetch(`${baseUrl}/api/resumes/upload`, {
         method: 'OPTIONS',

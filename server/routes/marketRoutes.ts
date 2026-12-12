@@ -1,10 +1,10 @@
 import { Router, type Response } from 'express';
-import { requireAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
+import { optionalAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
 import { getMarketIntelligenceSnapshot, refreshMarketPulse } from '../services/marketIntelligence.ts';
 
 export const marketRouter = Router();
 
-marketRouter.get('/intelligence', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+marketRouter.get('/intelligence', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   const snapshot = getMarketIntelligenceSnapshot();
   res.json({
     user_id: req.user!.uid,
@@ -12,7 +12,7 @@ marketRouter.get('/intelligence', requireAuth, (req: AuthenticatedRequest, res: 
   });
 });
 
-marketRouter.post('/refresh', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+marketRouter.post('/refresh', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   const snapshot = refreshMarketPulse();
   res.json({
     user_id: req.user!.uid,

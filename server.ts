@@ -54,7 +54,8 @@ export async function createAppServer() {
       hostname.endsWith('.googleusercontent.com') ||
       hostname.endsWith('.usercontent.goog') ||
       hostname.endsWith('.firebaseapp.com') ||
-      hostname.endsWith('.web.app')
+      hostname.endsWith('.web.app') ||
+      hostname.endsWith('.vercel.app')
     );
   };
 

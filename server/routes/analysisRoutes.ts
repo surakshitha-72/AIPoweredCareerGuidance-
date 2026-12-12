@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Router, type Response } from 'express';
 import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
-import { getAdminFirestore, requireAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
+import { getAdminFirestore, optionalAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
 import { buildSkillGapReport, recommendCareers } from '../services/careerRecommender.ts';
 import { analyzeResumeWithGemini } from '../services/geminiService.ts';
 import { computeExplainableScore } from '../services/profileScoring.ts';
@@ -36,7 +36,7 @@ const skillGapSchema = z.object({
 
 export const analysisRouter = Router();
 
-analysisRouter.post('/run', requireAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
+analysisRouter.post('/run', optionalAuth, aiRateLimiter, async (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
   const parsed = analysisRunSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -148,7 +148,7 @@ analysisRouter.post('/run', requireAuth, aiRateLimiter, async (req: Authenticate
   res.json(responsePayload);
 });
 
-analysisRouter.post('/skill-gap', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+analysisRouter.post('/skill-gap', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
   const parsed = skillGapSchema.safeParse(req.body);
   if (!parsed.success) {

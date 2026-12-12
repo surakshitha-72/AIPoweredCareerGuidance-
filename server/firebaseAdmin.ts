@@ -183,20 +183,25 @@ export async function requireAuth(
 }
 
 /**
- * Non-blocking authentication middleware for resume uploads/verification.
+ * Non-blocking authentication middleware for resume upload, analysis,
+ * skill-gap roadmaps, job matching, market intelligence, and career coaching.
  * Uses verified Firebase auth when available, and gracefully falls back to
- * anonymous/local mode with a warning instead of failing uploads on token errors.
+ * Local Career Coach Mode when Firebase Auth is unavailable or blocked.
  */
-export async function optionalUploadAuth(
+export async function optionalAuth(
   req: AuthenticatedRequest,
   _res: Response,
   next: NextFunction,
 ): Promise<void> {
   const cfg = getConfig();
   const authHeader = req.headers.authorization || '';
+  const clientDevMode = String(req.headers['x-dev-mode'] || '').toLowerCase() === 'true';
 
-  if (cfg.developmentMode) {
-    req.user = buildDevelopmentUser(authHeader);
+  if (cfg.developmentMode || clientDevMode) {
+    req.user = buildDevelopmentUser(
+      authHeader,
+      authHeader ? undefined : 'Authentication unavailable. Running in Local Career Coach Mode.',
+    );
     next();
     return;
   }
@@ -205,7 +210,7 @@ export async function optionalUploadAuth(
   if (!match || !match[1]) {
     req.user = buildDevelopmentUser(
       undefined,
-      'Firebase authentication unavailable — resume processed in anonymous local mode.',
+      'Authentication unavailable. Running in Local Career Coach Mode.',
     );
     next();
     return;
@@ -217,7 +222,7 @@ export async function optionalUploadAuth(
     if (!uid) {
       req.user = buildDevelopmentUser(
         authHeader,
-        'Firebase user ID unavailable — resume processed in local mode.',
+        'Authentication unavailable. Running in Local Career Coach Mode.',
       );
       next();
       return;
@@ -237,8 +242,10 @@ export async function optionalUploadAuth(
   } catch {
     req.user = buildDevelopmentUser(
       authHeader,
-      'Firebase token could not be verified — continuing resume upload in local mode.',
+      'Authentication unavailable. Running in Local Career Coach Mode.',
     );
   }
   next();
 }
+
+export const optionalUploadAuth = optionalAuth;

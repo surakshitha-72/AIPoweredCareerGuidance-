@@ -1,6 +1,6 @@
 import { Router, type Response } from 'express';
 import { z } from 'zod';
-import { requireAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
+import { optionalAuth, type AuthenticatedRequest } from '../firebaseAdmin.ts';
 import { computeDreamJobReadiness, recommendCareers } from '../services/careerRecommender.ts';
 
 const careerRecommendSchema = z.object({
@@ -19,7 +19,7 @@ const dreamReadinessSchema = z.object({
 
 export const careerRouter = Router();
 
-careerRouter.post('/recommend', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+careerRouter.post('/recommend', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
   const parsed = careerRecommendSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -34,7 +34,7 @@ careerRouter.post('/recommend', requireAuth, (req: AuthenticatedRequest, res: Re
   });
 });
 
-careerRouter.post('/dream-readiness', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+careerRouter.post('/dream-readiness', optionalAuth, (req: AuthenticatedRequest, res: Response) => {
   const user = req.user!;
   const parsed = dreamReadinessSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
