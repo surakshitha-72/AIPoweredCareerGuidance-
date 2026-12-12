@@ -64,14 +64,21 @@ export function readFirebaseAppletConfig(): {
   projectId?: string;
   firestoreDatabaseId?: string;
 } {
-  const cfgPath = path.resolve(import.meta.dirname, '..', 'firebase-applet-config.json');
-  if (!fs.existsSync(cfgPath)) return {};
-  try {
-    const raw = fs.readFileSync(cfgPath, 'utf-8');
-    return JSON.parse(raw) as { projectId?: string; firestoreDatabaseId?: string };
-  } catch {
-    return {};
+  const moduleDir = typeof import.meta?.dirname === 'string' ? import.meta.dirname : process.cwd();
+  const candidates = [
+    path.resolve(moduleDir, '..', 'firebase-applet-config.json'),
+    path.resolve(process.cwd(), 'firebase-applet-config.json'),
+  ];
+  for (const cfgPath of candidates) {
+    if (!fs.existsSync(cfgPath)) continue;
+    try {
+      const raw = fs.readFileSync(cfgPath, 'utf-8');
+      return JSON.parse(raw) as { projectId?: string; firestoreDatabaseId?: string };
+    } catch {
+      // try next path
+    }
   }
+  return {};
 }
 
 export function getConfig(): AppConfig {

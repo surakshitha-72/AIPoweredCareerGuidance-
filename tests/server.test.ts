@@ -6,6 +6,8 @@ import zlib from 'node:zlib';
 import express from 'express';
 import multer from 'multer';
 import { createAppServer } from '../server.ts';
+import healthHandler from '../api/health.ts';
+import apiCatchAllHandler from '../api/[...route].ts';
 import { getConfig, resolveGeminiApiKey } from '../server/config.ts';
 import {
   buildSkillGapReport,
@@ -656,5 +658,68 @@ test('DEVELOPMENT_MODE=false recovers gracefully on core career routes without F
     else process.env.NODE_ENV = prevEnv;
     if (prevDev === undefined) delete process.env.DEVELOPMENT_MODE;
     else process.env.DEVELOPMENT_MODE = prevDev;
+  }
+});
+
+test('Vercel serverless handlers serve /api/health and all /api/* routes cleanly', async () => {
+  const healthServer = http.createServer((req, res) => healthHandler(req, res));
+  const catchAllServer = http.createServer((req, res) => apiCatchAllHandler(req, res));
+
+  await Promise.all([
+    new Promise<void>((resolve) => healthServer.listen(0, '127.0.0.1', () => resolve())),
+    new Promise<void>((resolve) => catchAllServer.listen(0, '127.0.0.1', () => resolve())),
+  ]);
+
+  try {
+    const healthAddr = healthServer.address();
+    const catchAllAddr = catchAllServer.address();
+    assert.ok(healthAddr && typeof healthAddr === 'object');
+    assert.ok(catchAllAddr && typeof catchAllAddr === 'object');
+
+    const healthRes = await fetch(`http://127.0.0.1:${healthAddr.port}/api/health`);
+    assert.equal(healthRes.status, 200);
+    const healthJson = (await healthRes.json()) as { status: string; backend: string };
+    assert.equal(healthJson.status, 'ok');
+    assert.equal(healthJson.backend, 'node-express');
+
+    const baseCatchAll = `http://127.0.0.1:${catchAllAddr.port}`;
+    const gapRes = await fetch(`${baseCatchAll}/api/analysis/skill-gap`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_role: 'AI/ML Engineer', existing_skills: ['Python', 'SQL'] }),
+    });
+    assert.equal(gapRes.status, 200);
+    const gapJson = (await gapRes.json()) as { target_role: string; missing_skills: unknown[] };
+    assert.equal(gapJson.target_role, 'AI/ML Engineer');
+    assert.ok(Array.isArray(gapJson.missing_skills) && gapJson.missing_skills.length > 0);
+
+    const jobsRes = await fetch(`${baseCatchAll}/api/jobs/match`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ candidate_skills: ['Python', 'FastAPI', 'PyTorch'] }),
+    });
+    assert.equal(jobsRes.status, 200);
+    const jobsJson = (await jobsRes.json()) as { jobs: unknown[] };
+    assert.ok(Array.isArray(jobsJson.jobs) && jobsJson.jobs.length > 0);
+
+    const pdfBuf = buildCompressedResumePdf([
+      'Kavya Rao - Data Scientist',
+      'Skills: Python, SQL, PyTorch, Docker',
+    ]);
+    const form = new FormData();
+    form.append('file', new Blob([new Uint8Array(pdfBuf)], { type: 'application/pdf' }), 'kavya.pdf');
+    form.append('consent_given', 'true');
+    const uploadRes = await fetch(`${baseCatchAll}/api/resumes/upload`, {
+      method: 'POST',
+      body: form,
+    });
+    assert.equal(uploadRes.status, 200);
+    const uploadJson = (await uploadRes.json()) as { raw_text: string };
+    assert.ok(uploadJson.raw_text.includes('Kavya Rao - Data Scientist'));
+  } finally {
+    await Promise.all([
+      new Promise<void>((resolve) => healthServer.close(() => resolve())),
+      new Promise<void>((resolve) => catchAllServer.close(() => resolve())),
+    ]);
   }
 });
