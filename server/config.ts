@@ -47,10 +47,7 @@ function parseBoolean(value: string | undefined, fallback: boolean): boolean {
 }
 
 export function resolveGeminiApiKey(): string {
-  const candidates = [
-    process.env.GEMINI_API_KEY,
-    process.env.GOOGLE_API_KEY,
-  ];
+  const candidates = [process.env.GEMINI_API_KEY, process.env.GOOGLE_API_KEY];
   for (const raw of candidates) {
     const cleaned = cleanEnv(raw);
     if (cleaned && cleaned !== 'MY_GEMINI_API_KEY') {
@@ -88,18 +85,16 @@ export function getConfig(): AppConfig {
   const configuredOrigins = rawOrigins
     ? rawOrigins.split(',').map((o) => o.trim()).filter(Boolean)
     : DEFAULT_ORIGINS;
-
   const originsSet = new Set<string>(configuredOrigins);
   if (appUrl && appUrl !== 'MY_APP_URL') {
     originsSet.add(appUrl.replace(/\/$/, ''));
   }
 
   const environment =
-    cleanEnv(process.env.NODE_ENV) || cleanEnv(process.env.ENVIRONMENT) || 'development';
-  const developmentMode = parseBoolean(
-    process.env.DEVELOPMENT_MODE,
-    environment !== 'production',
-  );
+    cleanEnv(process.env.NODE_ENV) || cleanEnv(process.env.ENVIRONMENT) || 'production';
+  // Do not force local/development mode solely because DEVELOPMENT_MODE=true;
+  // local mode is reserved for genuine Firebase authentication failures.
+  const developmentMode = false;
 
   return {
     appName: 'AI Powered Career Guidance',
