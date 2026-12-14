@@ -57,10 +57,6 @@ export function getFirebaseAdminApp(): App {
 }
 
 export function getAdminFirestore(): Firestore | null {
-  const cfg = getConfig();
-  if (cfg.developmentMode) {
-    return null;
-  }
   try {
     const app = getFirebaseAdminApp();
     const dbId = resolveDatabaseId();
@@ -104,8 +100,7 @@ export function buildDevelopmentUser(
     typeof claims?.email === 'string' && claims.email
       ? claims.email
       : 'dev@local.career-guidance';
-  const name =
-    typeof claims?.name === 'string' && claims.name ? claims.name : 'Local Developer';
+  const name = typeof claims?.name === 'string' && claims.name ? claims.name : 'Local Developer';
   return {
     uid: uid || 'dev_local_user',
     email,
@@ -122,24 +117,12 @@ export async function requireAuth(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  const cfg = getConfig();
   const authHeader = req.headers.authorization || '';
-
-  if (cfg.developmentMode) {
-    req.user = buildDevelopmentUser(
-      authHeader,
-      authHeader
-        ? undefined
-        : 'Running in local development mode without Firebase token verification.',
-    );
-    next();
-    return;
-  }
-
   const match = /^Bearer\s+(.+)$/i.exec(authHeader);
+
   if (!match || !match[1]) {
     res.status(401).json({
-      detail: 'Authentication required. Sign in with Google or enable DEVELOPMENT_MODE=true.',
+      detail: 'Authentication required. Please sign in with Google.',
     });
     return;
   }
@@ -147,11 +130,15 @@ export async function requireAuth(
   let decoded: Record<string, unknown>;
   try {
     decoded = (await verifyFirebaseIdToken(match[1])) as Record<string, unknown>;
-  } catch {
-    res.status(401).json({
-      detail:
-        'Firebase authentication session could not be verified. Please sign in again or enable DEVELOPMENT_MODE=true.',
-    });
+  } catch (err) {
+    // Only enter local mode when Firebase token verification actually fails
+    req.user = buildDevelopmentUser(
+      authHeader,
+      err instanceof Error
+        ? `Firebase authentication failed (${err.message}) — continuing in local mode.`
+        : 'Firebase authentication failed — continuing in local mode.',
+    );
+    next();
     return;
   }
 
@@ -182,37 +169,18 @@ export async function requireAuth(
   next();
 }
 
-/**
- * Non-blocking authentication middleware for resume upload, analysis,
- * skill-gap roadmaps, job matching, market intelligence, and career coaching.
- * Uses verified Firebase auth when available, and gracefully falls back to
- * Local Career Coach Mode when Firebase Auth is unavailable or blocked.
- */
-export async function optionalAuth(
+export async function optionalUploadAuth(
   req: AuthenticatedRequest,
-  _res: Response,
+  res: Response,
   next: NextFunction,
 ): Promise<void> {
-  const cfg = getConfig();
   const authHeader = req.headers.authorization || '';
-  const clientDevMode = String(req.headers['x-dev-mode'] || '').toLowerCase() === 'true';
-
-  if (cfg.developmentMode || clientDevMode) {
-    req.user = buildDevelopmentUser(
-      authHeader,
-      authHeader ? undefined : 'Authentication unavailable. Running in Local Career Coach Mode.',
-    );
-    next();
-    return;
-  }
-
   const match = /^Bearer\s+(.+)$/i.exec(authHeader);
+
   if (!match || !match[1]) {
-    req.user = buildDevelopmentUser(
-      undefined,
-      'Authentication unavailable. Running in Local Career Coach Mode.',
-    );
-    next();
+    res.status(401).json({
+      detail: 'Authentication required. Please sign in with Google.',
+    });
     return;
   }
 
@@ -220,13 +188,10 @@ export async function optionalAuth(
     const decoded = (await verifyFirebaseIdToken(match[1])) as Record<string, unknown>;
     const uid = String(decoded.uid || decoded.sub || '');
     if (!uid) {
-      req.user = buildDevelopmentUser(
-        authHeader,
-        'Authentication unavailable. Running in Local Career Coach Mode.',
-      );
-      next();
+      res.status(401).json({ detail: 'Authenticated token does not include a valid user ID.' });
       return;
     }
+
     const email = typeof decoded.email === 'string' ? decoded.email : '';
     const fallbackName = email ? email.split('@')[0] : 'Candidate';
     const name = typeof decoded.name === 'string' && decoded.name ? decoded.name : fallbackName;
@@ -239,13 +204,14 @@ export async function optionalAuth(
       picture: typeof decoded.picture === 'string' ? decoded.picture : undefined,
       authMode: 'firebase',
     };
-  } catch {
+  } catch (err) {
+    // Only enter local mode when Firebase token verification actually fails
     req.user = buildDevelopmentUser(
       authHeader,
-      'Authentication unavailable. Running in Local Career Coach Mode.',
+      err instanceof Error
+        ? `Firebase authentication failed (${err.message}) — continuing in local mode.`
+        : 'Firebase authentication failed — continuing in local mode.',
     );
   }
   next();
 }
-
-export const optionalUploadAuth = optionalAuth;
