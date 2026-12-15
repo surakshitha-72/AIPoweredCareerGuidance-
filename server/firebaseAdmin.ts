@@ -130,17 +130,16 @@ export async function requireAuth(
   let decoded: Record<string, unknown>;
   try {
     decoded = (await verifyFirebaseIdToken(match[1])) as Record<string, unknown>;
-  } catch (err) {
-    // Only enter local mode when Firebase token verification actually fails
-    req.user = buildDevelopmentUser(
-      authHeader,
-      err instanceof Error
-        ? `Firebase authentication failed (${err.message}) — continuing in local mode.`
-        : 'Firebase authentication failed — continuing in local mode.',
-    );
-    next();
-    return;
   }
+  catch (err) {
+  res.status(401).json({
+    detail:
+      err instanceof Error
+        ? `Firebase authentication failed: ${err.message}`
+        : 'Firebase authentication failed',
+  });
+  return;
+}
 
   const uid = String(decoded.uid || decoded.sub || '');
   if (!uid) {
@@ -204,14 +203,15 @@ export async function optionalUploadAuth(
       picture: typeof decoded.picture === 'string' ? decoded.picture : undefined,
       authMode: 'firebase',
     };
-  } catch (err) {
-    // Only enter local mode when Firebase token verification actually fails
-    req.user = buildDevelopmentUser(
-      authHeader,
-      err instanceof Error
-        ? `Firebase authentication failed (${err.message}) — continuing in local mode.`
-        : 'Firebase authentication failed — continuing in local mode.',
-    );
   }
-  next();
+  catch (err) {
+  console.error('Firebase verification failed:', err);
+
+  res.status(401).json({
+    detail:
+      err instanceof Error
+        ? `Firebase authentication failed: ${err.message}`
+        : 'Firebase authentication failed',
+  });
+  return;
 }
