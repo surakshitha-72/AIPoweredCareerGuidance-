@@ -215,3 +215,5 @@ export async function optionalUploadAuth(
   });
   return;
 }
+next();
+}
