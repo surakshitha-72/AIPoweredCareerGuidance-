@@ -55,3 +55,4 @@ npx tsx --test tests/server.test.ts
 - Protected Express routes verify Firebase ID tokens via `Authorization: Bearer <token>` and require verified email accounts.
 - Uploaded resumes undergo extension, MIME, size, and binary magic-byte validation (`%PDF-` / `PK\x03\x04`).
 - External job application links are validated against unsafe schemes and private/loopback network targets, and applications are never marked submitted without official platform confirmation.
+Firebase authentication configuration updated.
